@@ -258,6 +258,327 @@ while (tip != 37) {
   ]
 },
 {
+  id:'w4b', title:'Náhoda a malé programy', icon:'🎲', color:'#ffc078', gxx:true,
+  desc:'Vzorce, obrázky z textu, náhodná čísla a první kvízová hra.',
+  lessons:[
+  { id:'w4b1', title:'Obrázek z textu',
+    theory:`<p>Z obyčejných znaků jde poskládat obrázek. Každý řádek obrázku je jeden <code>cout</code>.</p>
+<p>Dva znaky ale mají v uvozovkách zvláštní význam: zpětné lomítko <code>\\</code> a uvozovka <code>"</code>. Když je chceš opravdu vypsat, dej před ně ještě jedno zpětné lomítko:</p>
+<pre>cout &lt;&lt; "\\\\";    // vypíše \\
+cout &lt;&lt; "\\"";    // vypíše "
+cout &lt;&lt; "\\n";    // přejde na nový řádek</pre>
+<p>Dvojici znaků, která začíná lomítkem, se říká <b>escape sekvence</b>.</p>`,
+    task:`Vypiš kočku:<pre> /\\_/\\
+( o.o )
+"Mňau"</pre>První řádek začíná jednou mezerou.`,
+    starter: H+`int main() {
+    cout << "( o.o )" << endl;
+    return 0;
+}
+`,
+    solution: H+`int main() {
+    cout << " /\\\\_/\\\\" << endl;
+    cout << "( o.o )" << endl;
+    cout << "\\"Mňau\\"" << endl;
+    return 0;
+}
+`,
+    tests:[{in:'',out:' /\\_/\\\n( o.o )\n"Mňau"'}],
+    hint:'Každé zpětné lomítko napiš dvakrát. Uvozovky kolem Mňau napiš jako \\".'},
+  { id:'w4b2', title:'Vzorec: převod teploty',
+    theory:`<p>Program je často jen vzorec přepsaný do kódu. Postup je vždycky stejný:</p>
+<ol><li>načti vstup,</li><li>spočítej výsledek do nové proměnné,</li><li>vypiš ho.</li></ol>
+<p>Pozor na <b>závorky</b>. Násobení a dělení má přednost jako v matematice:</p>
+<pre>double a = 10 - 4 / 2;     // 8
+double b = (10 - 4) / 2;   // 3</pre>
+<p>A pozor na typ. S <code>double</code> se desetinná část neztratí.</p>`,
+    task:'Načti teplotu ve stupních Fahrenheita (<code>double</code>) a převeď ji na Celsia: odečti 32 a výsledek vyděl 1.8. Pro <code>212</code> vypiš <b>100 C</b>.',
+    starter: H+`int main() {
+    double f;
+    cin >> f;
+    
+    return 0;
+}
+`,
+    stdin:'212',
+    solution: H+`int main() {
+    double f;
+    cin >> f;
+    double c = (f - 32) / 1.8;
+    cout << c << " C";
+    return 0;
+}
+`,
+    tests:[{in:'212',out:'100 C'},{in:'32',out:'0 C'},{in:'50',out:'10 C'},{in:'-40',out:'-40 C'}], must:['1\\.8'],
+    hint:'double c = (f - 32) / 1.8; Bez závorek by se nejdřív dělilo 32 / 1.8.'},
+  { id:'w4b3', title:'O kolik procent?',
+    theory:`<p>Změnu v procentech počítáš vždy proti <b>staré</b> hodnotě:</p>
+<pre>zmena = (nova - stara) / stara * 100</pre>
+<p>Příklad: cena stoupla z 50 na 60. Rozdíl je 10, a to je 20 % z padesáti.</p>
+<p>Kdyby byly proměnné <code>int</code>, vyšlo by <code>10 / 50 = 0</code>. Proto tu potřebuješ <code>double</code>.</p>`,
+    task:'Načti starou a novou cenu. Vypiš <b>Zmena: X %</b>. Pak na nový řádek <b>zdrazeni</b>, <b>zlevneni</b>, nebo <b>stejne</b>.',
+    starter: H+`int main() {
+    double stara, nova;
+    cin >> stara >> nova;
+    
+    return 0;
+}
+`,
+    stdin:'50 60',
+    solution: H+`int main() {
+    double stara, nova;
+    cin >> stara >> nova;
+    double zmena = (nova - stara) / stara * 100;
+    cout << "Zmena: " << zmena << " %" << endl;
+    if (zmena > 0) {
+        cout << "zdrazeni";
+    } else if (zmena < 0) {
+        cout << "zlevneni";
+    } else {
+        cout << "stejne";
+    }
+    return 0;
+}
+`,
+    tests:[{in:'50 60',out:'Zmena: 20 %\nzdrazeni'},{in:'200 150',out:'Zmena: -25 %\nzlevneni'},{in:'80 80',out:'Zmena: 0 %\nstejne'}], must:['if'],
+    hint:'Nejdřív spočítej zmena do proměnné double, pak ji porovnej s nulou přes if, else if a else.'},
+  { id:'w4b4', title:'Náhodné číslo – rand',
+    theory:`<p>Hry potřebují náhodu. V C++ ji dá funkce <code>rand()</code> z knihovny <code>&lt;cstdlib&gt;</code>. Vrací velké náhodné celé číslo.</p>
+<p>Na malý rozsah ho zmenšíš zbytkem po dělení:</p>
+<pre>rand() % 6        // 0 až 5
+rand() % 6 + 1    // 1 až 6, tedy kostka</pre>
+<p>Bez přípravy by <code>rand()</code> dával při každém spuštění <b>stejná</b> čísla. Proto na začátku <code>main</code> jednou zavolej:</p>
+<pre>srand(time(NULL));   // knihovna &lt;ctime&gt;</pre>`,
+    task:'Hoď kostkou <b>1000krát</b> a zapamatuj si nejmenší a největší hod. Vypiš <b>Nejmensi: 1</b> a na další řádek <b>Nejvetsi: 6</b>. (Při tisíci hodech padne skoro jistě všechno.)',
+    starter:`#include <iostream>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+int main() {
+    srand(time(NULL));
+    int nejmensi = 100;
+    int nejvetsi = 0;
+    
+    cout << "Nejmensi: " << nejmensi << endl;
+    cout << "Nejvetsi: " << nejvetsi << endl;
+    return 0;
+}
+`,
+    solution:`#include <iostream>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+int main() {
+    srand(time(NULL));
+    int nejmensi = 100;
+    int nejvetsi = 0;
+    for (int i = 0; i < 1000; i++) {
+        int hod = rand() % 6 + 1;
+        if (hod < nejmensi) nejmensi = hod;
+        if (hod > nejvetsi) nejvetsi = hod;
+    }
+    cout << "Nejmensi: " << nejmensi << endl;
+    cout << "Nejvetsi: " << nejvetsi << endl;
+    return 0;
+}
+`,
+    tests:[{in:'',out:'Nejmensi: 1\nNejvetsi: 6'}], must:['rand\\s*\\(\\s*\\)\\s*%\\s*6','for|while'],
+    hint:'V cyklu: int hod = rand() % 6 + 1; a pak dva if, které upraví nejmensi a nejvetsi.'},
+  { id:'w4b5', title:'Hod mincí',
+    theory:`<p>Mince má dvě strany, takže stačí <code>rand() % 2</code>. Výsledek je 0 nebo 1 a ten rozdělíš přes <code>if</code>:</p>
+<pre>if (rand() % 2 == 0) {
+    cout &lt;&lt; "panna";
+} else {
+    cout &lt;&lt; "orel";
+}</pre>
+<p>Jak poznáš, že náhoda funguje? Jeden hod nic neřekne. Zkus jich hodně a <b>počítej</b>, kolikrát co padlo.</p>`,
+    task:'Načti počet hodů <code>n</code>. Hoď <code>n</code>krát mincí a počítej zvlášť panny a orly. Vypiš <b>Hodu: N</b> (součet obou počítadel). Na další řádek vypiš <b>Padlo oboje</b>, když padla aspoň jedna panna i orel, jinak <b>Padla jen jedna strana</b>.',
+    starter:`#include <iostream>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+int main() {
+    srand(time(NULL));
+    int n;
+    cin >> n;
+    int panny = 0;
+    int orli = 0;
+    
+    return 0;
+}
+`,
+    stdin:'500',
+    solution:`#include <iostream>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+int main() {
+    srand(time(NULL));
+    int n;
+    cin >> n;
+    int panny = 0;
+    int orli = 0;
+    for (int i = 0; i < n; i++) {
+        if (rand() % 2 == 0) {
+            panny++;
+        } else {
+            orli++;
+        }
+    }
+    cout << "Hodu: " << panny + orli << endl;
+    if (panny > 0 && orli > 0) {
+        cout << "Padlo oboje";
+    } else {
+        cout << "Padla jen jedna strana";
+    }
+    return 0;
+}
+`,
+    tests:[{in:'500',out:'Hodu: 500\nPadlo oboje'},{in:'1',out:'Hodu: 1\nPadla jen jedna strana'}], must:['rand\\s*\\(\\s*\\)\\s*%\\s*2'],
+    hint:'V cyklu: když rand() % 2 == 0, zvyš panny, jinak orli. Nakonec podmínka panny > 0 && orli > 0.'},
+  { id:'w4b6', title:'PIN na tři pokusy',
+    theory:`<p>Cyklus <code>while</code> může hlídat <b>dvě věci najednou</b>. Spojíš je přes <code>&amp;&amp;</code>:</p>
+<pre>while (heslo != 42 &amp;&amp; pokusy &lt; 5) {
+    ...
+}</pre>
+<p>Cyklus běží, jen dokud platí obě podmínky. Skončí tedy ze dvou různých důvodů: heslo sedí, nebo došly pokusy.</p>
+<p>Po cyklu proto musíš přes <code>if</code> zjistit, který z nich to byl.</p>`,
+    task:'Správný PIN je <b>1234</b> a hráč má nejvýš <b>3</b> pokusy. Po každém špatném vypiš <b>Spatny PIN</b>. Nakonec vypiš <b>Vitej</b>, nebo <b>Karta zablokovana</b>.',
+    starter: H+`int main() {
+    int pin = 0;
+    int pokusy = 0;
+    
+    return 0;
+}
+`,
+    stdin:'1111 1234',
+    solution: H+`int main() {
+    int pin = 0;
+    int pokusy = 0;
+    while (pin != 1234 && pokusy < 3) {
+        cin >> pin;
+        pokusy++;
+        if (pin != 1234) {
+            cout << "Spatny PIN" << endl;
+        }
+    }
+    if (pin == 1234) {
+        cout << "Vitej";
+    } else {
+        cout << "Karta zablokovana";
+    }
+    return 0;
+}
+`,
+    tests:[{in:'1111 1234',out:'Spatny PIN\nVitej'},{in:'1234',out:'Vitej'},{in:'1 2 3 1234',out:'Spatny PIN\nSpatny PIN\nSpatny PIN\nKarta zablokovana'},{in:'1 2 1234',out:'Spatny PIN\nSpatny PIN\nVitej'}], must:['while|for'],
+    hint:'while (pin != 1234 && pokusy < 3) { cin >> pin; pokusy++; ... } a po cyklu if (pin == 1234).'},
+  { id:'w4b7', title:'Písnička pozpátku',
+    theory:`<p>Cyklus <code>for</code> umí jít i <b>dolů</b>. Začneš velkým číslem a na konci odečítáš:</p>
+<pre>for (int i = 3; i &gt; 0; i--) {
+    cout &lt;&lt; i &lt;&lt; " ";     // 3 2 1
+}</pre>
+<p>Uvnitř cyklu můžeš použít i sousední číslo, třeba <code>i - 1</code>. Samotné <code>i</code> se tím nezmění.</p>`,
+    task:`Načti <code>n</code> a vypiš písničku o lahvích. Pro <code>2</code>:<pre>Lahvi na zdi: 2
+Jedna spadla, zbyva: 1
+Lahvi na zdi: 1
+Jedna spadla, zbyva: 0
+Konec pisnicky</pre>`,
+    starter: H+`int main() {
+    int n;
+    cin >> n;
+    
+    return 0;
+}
+`,
+    stdin:'2',
+    solution: H+`int main() {
+    int n;
+    cin >> n;
+    for (int i = n; i > 0; i--) {
+        cout << "Lahvi na zdi: " << i << endl;
+        cout << "Jedna spadla, zbyva: " << i - 1 << endl;
+    }
+    cout << "Konec pisnicky" << endl;
+    return 0;
+}
+`,
+    tests:[{in:'2',out:'Lahvi na zdi: 2\nJedna spadla, zbyva: 1\nLahvi na zdi: 1\nJedna spadla, zbyva: 0\nKonec pisnicky'},{in:'0',out:'Konec pisnicky'},{in:'3',out:'Lahvi na zdi: 3\nJedna spadla, zbyva: 2\nLahvi na zdi: 2\nJedna spadla, zbyva: 1\nLahvi na zdi: 1\nJedna spadla, zbyva: 0\nKonec pisnicky'}], must:['for|while'],
+    hint:'for (int i = n; i > 0; i--) a uvnitř dva řádky s cout. V druhém vypiš i - 1.'},
+  { id:'w4p2', title:'🏁 Projekt: Kvíz', project:true,
+    theory:`<p>🏁 <b>Projekt.</b> Naprogramuješ kvíz se třemi otázkami. Nic nového nepotřebuješ, jen <code>cin</code>, <code>if</code> a počítadlo bodů.</p>
+<p>Jdi po malých krocích:</p>
+<ol><li>Napiš první otázku a spusť program.</li><li>Přidej načtení odpovědi a vyhodnocení.</li><li>Totéž udělej pro druhou a třetí otázku.</li><li>Nakonec přidej závěr s body.</li></ol>`,
+    task:`Hráč píše čísla odpovědí. Správně je <b>2</b>, <b>3</b> a <b>1</b>. Po každé odpovědi vypiš <b>Spravne!</b> nebo <b>Spatne.</b> Ukázka pro <code>2 1 1</code>:<pre>1. Kolik nohou ma pavouk? 1) 6 2) 8
+Spravne!
+2. Kolik je 7 * 8? 1) 54 2) 58 3) 56
+Spatne.
+3. Hlavni mesto Ceska? 1) Praha 2) Brno
+Spravne!
+Body: 2 z 3</pre>Za plný počet přidej ještě řádek <b>Perfektni!</b>, za nula bodů <b>Zkus to znovu.</b>`,
+    starter: H+`int main() {
+    int body = 0;
+    int odpoved;
+
+    cout << "1. Kolik nohou ma pavouk? 1) 6 2) 8" << endl;
+    cin >> odpoved;
+    
+    return 0;
+}
+`,
+    stdin:'2 1 1',
+    solution: H+`int main() {
+    int body = 0;
+    int odpoved;
+
+    cout << "1. Kolik nohou ma pavouk? 1) 6 2) 8" << endl;
+    cin >> odpoved;
+    if (odpoved == 2) {
+        cout << "Spravne!" << endl;
+        body++;
+    } else {
+        cout << "Spatne." << endl;
+    }
+
+    cout << "2. Kolik je 7 * 8? 1) 54 2) 58 3) 56" << endl;
+    cin >> odpoved;
+    if (odpoved == 3) {
+        cout << "Spravne!" << endl;
+        body++;
+    } else {
+        cout << "Spatne." << endl;
+    }
+
+    cout << "3. Hlavni mesto Ceska? 1) Praha 2) Brno" << endl;
+    cin >> odpoved;
+    if (odpoved == 1) {
+        cout << "Spravne!" << endl;
+        body++;
+    } else {
+        cout << "Spatne." << endl;
+    }
+
+    cout << "Body: " << body << " z 3" << endl;
+    if (body == 3) {
+        cout << "Perfektni!" << endl;
+    } else if (body == 0) {
+        cout << "Zkus to znovu." << endl;
+    }
+    return 0;
+}
+`,
+    tests:[
+      {in:'2 1 1',out:'1. Kolik nohou ma pavouk? 1) 6 2) 8\nSpravne!\n2. Kolik je 7 * 8? 1) 54 2) 58 3) 56\nSpatne.\n3. Hlavni mesto Ceska? 1) Praha 2) Brno\nSpravne!\nBody: 2 z 3'},
+      {in:'2 3 1',out:'1. Kolik nohou ma pavouk? 1) 6 2) 8\nSpravne!\n2. Kolik je 7 * 8? 1) 54 2) 58 3) 56\nSpravne!\n3. Hlavni mesto Ceska? 1) Praha 2) Brno\nSpravne!\nBody: 3 z 3\nPerfektni!'},
+      {in:'1 1 2',out:'1. Kolik nohou ma pavouk? 1) 6 2) 8\nSpatne.\n2. Kolik je 7 * 8? 1) 54 2) 58 3) 56\nSpatne.\n3. Hlavni mesto Ceska? 1) Praha 2) Brno\nSpatne.\nBody: 0 z 3\nZkus to znovu.'}],
+    must:['if'],
+    hint:'Po každém cin dej if (odpoved == ...) { cout << "Spravne!" << endl; body++; } else { ... }. Texty otázek zkopíruj ze zadání.'},
+  ]
+},
+{
   id:'w5', title:'Funkce', icon:'🧩', color:'#4dabf7',
   desc:'Rozděl program na znovupoužitelné kousky.',
   lessons:[
@@ -547,6 +868,277 @@ cout &lt;&lt; cisla[0];        // 5</pre>`,
   ]
 },
 {
+  id:'w9b', title:'Seznamy a funkce v praxi', icon:'🛒', color:'#a9e34b', gxx:true,
+  desc:'Košík, stánek s limonádou, spropitné a dva projekty.',
+  lessons:[
+  { id:'w9b1', title:'Dva seznamy vedle sebe',
+    theory:`<p>Vector můžeš naplnit hned při vytvoření, hodnoty dáš do složených závorek:</p>
+<pre>vector&lt;int&gt; kusy = {25, 28, 40};
+cout &lt;&lt; kusy[0];     // 25, počítá se od nuly</pre>
+<p>Když k sobě patří dva údaje, můžeš mít dva seznamy. Stejný index pak znamená stejný den:</p>
+<pre>kusy[1]     // kolik se prodalo druhý den
+trzby[1]    // kolik se druhý den vydělalo</pre>`,
+    task:`Stánek s limonádou má dva seznamy: prodané kusy a tržby. Načti číslo dne (1 až 5) a vypiš:<pre>Kusu: 40
+Trzba: 60
+Za kus: 1.5</pre>Pozor, den 1 má index 0. Pro jiné číslo vypiš jen <b>Takovy den neni</b>.`,
+    starter: HV+`int main() {
+    vector<int> kusy = {25, 28, 40, 80, 50};
+    vector<double> trzby = {75, 84, 60, 100, 175};
+    int den;
+    cin >> den;
+    
+    return 0;
+}
+`,
+    stdin:'3',
+    solution: HV+`int main() {
+    vector<int> kusy = {25, 28, 40, 80, 50};
+    vector<double> trzby = {75, 84, 60, 100, 175};
+    int den;
+    cin >> den;
+    if (den < 1 || den > 5) {
+        cout << "Takovy den neni";
+        return 0;
+    }
+    int i = den - 1;
+    cout << "Kusu: " << kusy[i] << endl;
+    cout << "Trzba: " << trzby[i] << endl;
+    cout << "Za kus: " << trzby[i] / kusy[i] << endl;
+    return 0;
+}
+`,
+    tests:[{in:'3',out:'Kusu: 40\nTrzba: 60\nZa kus: 1.5'},{in:'1',out:'Kusu: 25\nTrzba: 75\nZa kus: 3'},{in:'5',out:'Kusu: 50\nTrzba: 175\nZa kus: 3.5'},{in:'6',out:'Takovy den neni'},{in:'0',out:'Takovy den neni'}], must:['kusy\\s*\\[','trzby\\s*\\['],
+    hint:'Nejdřív ověř den přes if. Pak int i = den - 1; a použij kusy[i] a trzby[i].'},
+  { id:'w9b2', title:'Košík – pop_back a empty',
+    theory:`<p><code>push_back</code> přidá prvek na konec. Opačně funguje <code>pop_back()</code>, ten poslední prvek <b>smaže</b>:</p>
+<pre>vector&lt;string&gt; kosik = {"pizza", "salat"};
+kosik.pop_back();        // zbyde jen pizza
+kosik.size();            // 1
+kosik.back();            // poslední prvek: pizza
+kosik.empty();           // true, když je prázdný</pre>
+<p>Z prázdného vectoru nesmíš mazat, program by mohl spadnout. Proto se nejdřív zeptej přes <code>empty()</code>.</p>`,
+    task:'Čti slova až do slova <b>konec</b>. Slovo <b>zpet</b> smaže poslední věc z košíku (když je co mazat), každé jiné slovo se přidá. Nakonec vypiš <b>Polozek: N</b> a pak věci pod sebe.',
+    starter: HSV+`int main() {
+    vector<string> kosik;
+    string slovo;
+    while (cin >> slovo && slovo != "konec") {
+        
+    }
+    
+    return 0;
+}
+`,
+    stdin:'pizza salat zpet cola konec',
+    solution: HSV+`int main() {
+    vector<string> kosik;
+    string slovo;
+    while (cin >> slovo && slovo != "konec") {
+        if (slovo == "zpet") {
+            if (!kosik.empty()) kosik.pop_back();
+        } else {
+            kosik.push_back(slovo);
+        }
+    }
+    cout << "Polozek: " << kosik.size() << endl;
+    for (string vec : kosik) cout << vec << endl;
+    return 0;
+}
+`,
+    tests:[{in:'pizza salat zpet cola konec',out:'Polozek: 2\npizza\ncola'},{in:'zpet zpet chleba konec',out:'Polozek: 1\nchleba'},{in:'a zpet konec',out:'Polozek: 0'}], must:['pop_back'],
+    hint:'if (slovo == "zpet") { if (!kosik.empty()) kosik.pop_back(); } else { kosik.push_back(slovo); }'},
+  { id:'w9b3', title:'Funkce s textem – automatická odpověď',
+    theory:`<p>Parametrem funkce může být i <code>string</code>. Jednu zprávu tak napíšeš jen jednou a pokaždé do ní dosadíš něco jiného:</p>
+<pre>void pozdrav(string jmeno) {
+    cout &lt;&lt; "Dobry den, " &lt;&lt; jmeno &lt;&lt; "!" &lt;&lt; endl;
+}
+
+pozdrav("Eva");
+pozdrav("Petr");</pre>
+<p>Programátoři tomu říkají <b>DRY</b> (don't repeat yourself), česky „neopakuj se“. Když chceš text změnit, upravíš ho na jednom místě.</p>`,
+    task:`Napiš funkci <code>odpoved(string jmeno, string den)</code>, která vypíše:<pre>Dobry den, Eva.
+Vratim se v pondeli.
+---</pre>Na vstupu je počet lidí a pak dvojice jméno a den. Zavolej funkci pro každého.`,
+    starter: HS+`// sem napiš funkci odpoved
+
+int main() {
+    int n;
+    cin >> n;
+    
+    return 0;
+}
+`,
+    stdin:'2\nEva pondeli\nPetr patek',
+    solution: HS+`void odpoved(string jmeno, string den) {
+    cout << "Dobry den, " << jmeno << "." << endl;
+    cout << "Vratim se v " << den << "." << endl;
+    cout << "---" << endl;
+}
+
+int main() {
+    int n;
+    cin >> n;
+    for (int i = 0; i < n; i++) {
+        string jmeno, den;
+        cin >> jmeno >> den;
+        odpoved(jmeno, den);
+    }
+    return 0;
+}
+`,
+    tests:[{in:'2\nEva pondeli\nPetr patek',out:'Dobry den, Eva.\nVratim se v pondeli.\n---\nDobry den, Petr.\nVratim se v patek.\n---'},{in:'1\nTom unoru',out:'Dobry den, Tom.\nVratim se v unoru.\n---'}], must:['void\\s+odpoved\\s*\\('],
+    hint:'void odpoved(string jmeno, string den) { ... } patří nad main. V main ji volej v cyklu for.'},
+  { id:'w9b4', title:'Spropitné na dvě desetinná místa',
+    theory:`<p>Peníze chceš vidět jako <code>115.00</code>, ne <code>115</code>. Slouží k tomu knihovna <code>&lt;iomanip&gt;</code>:</p>
+<pre>cout &lt;&lt; fixed &lt;&lt; setprecision(2);
+cout &lt;&lt; 3.14159;    // 3.14
+cout &lt;&lt; 5.0;        // 5.00</pre>
+<p>Stačí to napsat jednou, platí to pro všechna další desetinná čísla.</p>
+<p>Úkol rozděl na dvě funkce. Jedna z volby udělá procenta, druhá spočítá cenu. Každá dělá jednu věc a dobře se čte.</p>`,
+    task:'Napiš <code>int procenta(int volba)</code>: 1 je 10, 2 je 15, 3 je 20, cokoliv jiného 0. Pak <code>double celkem(double cena, int proc)</code>, která vrátí cenu i se spropitným. Načti cenu a volbu a vypiš třeba <b>Celkem: 115.00</b>.',
+    starter:`#include <iostream>
+#include <iomanip>
+using namespace std;
+
+// sem napiš funkce procenta a celkem
+
+int main() {
+    double cena;
+    int volba;
+    cin >> cena >> volba;
+    cout << fixed << setprecision(2);
+    
+    return 0;
+}
+`,
+    stdin:'100 2',
+    solution:`#include <iostream>
+#include <iomanip>
+using namespace std;
+
+int procenta(int volba) {
+    switch (volba) {
+        case 1: return 10;
+        case 2: return 15;
+        case 3: return 20;
+        default: return 0;
+    }
+}
+
+double celkem(double cena, int proc) {
+    return cena + cena * proc / 100;
+}
+
+int main() {
+    double cena;
+    int volba;
+    cin >> cena >> volba;
+    cout << fixed << setprecision(2);
+    cout << "Celkem: " << celkem(cena, procenta(volba));
+    return 0;
+}
+`,
+    tests:[{in:'100 2',out:'Celkem: 115.00'},{in:'250 1',out:'Celkem: 275.00'},{in:'49.9 9',out:'Celkem: 49.90'},{in:'80 3',out:'Celkem: 96.00'}], must:['int\\s+procenta\\s*\\(','double\\s+celkem\\s*\\('],
+    hint:'V procenta použij switch s return. V celkem vrať cena + cena * proc / 100. V main: celkem(cena, procenta(volba)).'},
+  { id:'w9p1', title:'🏁 Projekt: Kontrola hesla', project:true,
+    theory:`<p>🏁 <b>Projekt.</b> Program zkontroluje, jestli je heslo dost silné.</p>
+<p>Text projdeš znak po znaku. Knihovna <code>&lt;cctype&gt;</code> ti o znaku něco řekne:</p>
+<pre>isdigit(z)   // je to číslice?
+isupper(z)   // je to velké písmeno?
+islower(z)   // je to malé písmeno?</pre>
+<p>Pro každé pravidlo si udělej proměnnou <code>bool</code>. Na začátku je <code>false</code>, a když v textu najdeš správný znak, nastav <code>true</code>.</p>`,
+    task:'Načti heslo (jedno slovo). Pro každé porušené pravidlo vypiš řádek, v tomhle pořadí: <b>Kratke</b> (méně než 8 znaků), <b>Chybi cislice</b>, <b>Chybi velke pismeno</b>, <b>Chybi male pismeno</b>. Když je všechno v pořádku, vypiš <b>Silne heslo</b>.',
+    starter:`#include <iostream>
+#include <string>
+#include <cctype>
+using namespace std;
+
+int main() {
+    string heslo;
+    cin >> heslo;
+    bool cislice = false;
+    
+    return 0;
+}
+`,
+    stdin:'kocka',
+    solution:`#include <iostream>
+#include <string>
+#include <cctype>
+using namespace std;
+
+int main() {
+    string heslo;
+    cin >> heslo;
+    bool cislice = false;
+    bool velke = false;
+    bool male = false;
+    for (char z : heslo) {
+        if (isdigit(z)) cislice = true;
+        if (isupper(z)) velke = true;
+        if (islower(z)) male = true;
+    }
+    bool dlouhe = heslo.size() >= 8;
+    if (!dlouhe) cout << "Kratke" << endl;
+    if (!cislice) cout << "Chybi cislice" << endl;
+    if (!velke) cout << "Chybi velke pismeno" << endl;
+    if (!male) cout << "Chybi male pismeno" << endl;
+    if (dlouhe && cislice && velke && male) cout << "Silne heslo" << endl;
+    return 0;
+}
+`,
+    tests:[{in:'kocka',out:'Kratke\nChybi cislice\nChybi velke pismeno'},{in:'Kocka2026',out:'Silne heslo'},{in:'12345678',out:'Chybi velke pismeno\nChybi male pismeno'},{in:'HESLO1',out:'Kratke\nChybi male pismeno'}], must:['for|while'],
+    hint:'Cyklus for (char z : heslo) nastaví tři bool proměnné. Po cyklu jdou čtyři samostatné if (ne else if), protože chyb může být víc.'},
+  { id:'w9p2', title:'🏁 Projekt: Kalkulačka', project:true,
+    theory:`<p>🏁 <b>Projekt.</b> Kalkulačka, která zvládne víc příkladů za sebou.</p>
+<p>Cyklus <code>while (cin &gt;&gt; a &gt;&gt; op &gt;&gt; b)</code> běží, dokud je co číst. Jeden příklad jsou tři hodnoty: číslo, znak a číslo.</p>
+<p>Výsledek počítej ve funkci. Dělení nulou ošetři <b>dřív</b>, než ji zavoláš.</p>`,
+    task:`Na každém řádku je příklad, třeba <code>6 * 7</code>. Podporuj <code>+ - * /</code>. Vypiš výsledek. Při dělení nulou vypiš <b>Nulou delit nejde</b>, pro jiný znak <b>Neznam: %</b>. Na konec přidej <b>Spocitano: N</b>, kde N je počet příkladů s výsledkem.`,
+    starter: H+`double spocitej(double a, char op, double b) {
+    return 0;
+}
+
+int main() {
+    double a, b;
+    char op;
+    int spocitano = 0;
+    while (cin >> a >> op >> b) {
+        
+    }
+    
+    return 0;
+}
+`,
+    stdin:'6 * 7\n1 / 0\n9 / 2',
+    solution: H+`double spocitej(double a, char op, double b) {
+    if (op == '+') return a + b;
+    if (op == '-') return a - b;
+    if (op == '*') return a * b;
+    return a / b;
+}
+
+int main() {
+    double a, b;
+    char op;
+    int spocitano = 0;
+    while (cin >> a >> op >> b) {
+        if (op != '+' && op != '-' && op != '*' && op != '/') {
+            cout << "Neznam: " << op << endl;
+        } else if (op == '/' && b == 0) {
+            cout << "Nulou delit nejde" << endl;
+        } else {
+            cout << spocitej(a, op, b) << endl;
+            spocitano++;
+        }
+    }
+    cout << "Spocitano: " << spocitano << endl;
+    return 0;
+}
+`,
+    tests:[{in:'6 * 7\n1 / 0\n9 / 2',out:'42\nNulou delit nejde\n4.5\nSpocitano: 2'},{in:'5 % 2\n3 + 4\n3 - 10',out:'Neznam: %\n7\n-7\nSpocitano: 2'},{in:'0 / 5',out:'0\nSpocitano: 1'}], must:['while'],
+    hint:'V cyklu tři větve: neznámý znak, dělení nulou, a jinak výpočet se spocitano++.'},
+  ]
+},
+{
   id:'w10', title:'Vlastní typy – struct', icon:'🧱', color:'#fd7e14', gxx:true,
   desc:'Spoj víc údajů do jednoho celku.',
   lessons:[
@@ -729,6 +1321,261 @@ for (Pes&amp; p : smecka) p.stekej();</pre>
            {in:'seznam\nkonec',out:'0'},{in:'prijmi A x\nprijmi B y\nprijmi C z\nadoptuj B\nseznam\nkonec\nseznam',out:'Přijat: A (x)\nPřijat: B (y)\nPřijat: C (z)\nAdoptován: B\n2\n- A (x)\n- C (z)'}],
     must:['class','vector'],
     hint:'Odebrání z vectoru: utulek.erase(utulek.begin() + i); Najdi index i cyklem podle jména.'},
+  ]
+},
+{
+  id:'w12b', title:'Ukazatele a objekty', icon:'🧭', color:'#91a7ff', gxx:true,
+  desc:'nullptr, šipka ->, měnění objektů ve funkci a projekt Banka.',
+  lessons:[
+  { id:'w12b1', title:'nullptr – ukazatel nikam',
+    theory:`<p>Ukazatel nemusí na nic ukazovat. Takovému se říká <b>nulový</b> a zapisuje se <code>nullptr</code>:</p>
+<pre>int* p = nullptr;
+if (p == nullptr) {
+    cout &lt;&lt; "Nic tam neni";
+}</pre>
+<p>Hodí se na odpověď „nenašel jsem“. Funkce vrátí buď adresu nalezené věci, nebo <code>nullptr</code>.</p>
+<p><b>Pozor:</b> <code>*p</code> na nulovém ukazateli program shodí. Vždycky se nejdřív zeptej přes <code>if</code>.</p>`,
+    task:'Napiš <code>int* najdi(vector&lt;int&gt;&amp; v, int co)</code>. Vrátí adresu prvního prvku s hodnotou <code>co</code>, nebo <code>nullptr</code>. Načti n, pak n čísel a hledané číslo. Když ho najdeš, přepiš ho přes ukazatel na <b>0</b> a vypiš všechna čísla oddělená mezerou. Jinak vypiš <b>Nenalezeno</b>.',
+    starter: HV+`int* najdi(vector<int>& v, int co) {
+    return nullptr;
+}
+
+int main() {
+    int n;
+    cin >> n;
+    vector<int> v(n);
+    for (int& x : v) cin >> x;
+    int co;
+    cin >> co;
+    int* p = najdi(v, co);
+    
+    return 0;
+}
+`,
+    stdin:'4\n5 8 3 8\n8',
+    solution: HV+`int* najdi(vector<int>& v, int co) {
+    for (int& x : v) {
+        if (x == co) return &x;
+    }
+    return nullptr;
+}
+
+int main() {
+    int n;
+    cin >> n;
+    vector<int> v(n);
+    for (int& x : v) cin >> x;
+    int co;
+    cin >> co;
+    int* p = najdi(v, co);
+    if (p == nullptr) {
+        cout << "Nenalezeno";
+    } else {
+        *p = 0;
+        for (int x : v) cout << x << " ";
+    }
+    return 0;
+}
+`,
+    tests:[{in:'4\n5 8 3 8\n8',out:'5 0 3 8'},{in:'3\n1 2 3\n9',out:'Nenalezeno'},{in:'1\n7\n7',out:'0'}], must:['nullptr','\\*\\s*p\\s*='],
+    hint:'V najdi projdi for (int& x : v) a vrať &x. Ten znak & u int& je důležitý, jinak bys vrátil adresu kopie. V main pak *p = 0;'},
+  { id:'w12b2', title:'Šipka: ukazatel na objekt',
+    theory:`<p>Ukazovat jde i na strukturu nebo objekt. K jeho částem se dostaneš <b>šipkou</b>:</p>
+<pre>struct Pes { string jmeno; int vek; };
+
+Pes rex = {"Rex", 3};
+Pes* p = &amp;rex;
+p-&gt;vek = 4;            // totéž co (*p).vek = 4
+cout &lt;&lt; rex.vek;       // 4</pre>
+<p>Tečka patří k objektu, šipka k ukazateli. Když je spleteš, překladač tě upozorní.</p>`,
+    task:'Na vstupu jsou dva hráči (jméno a body). Nastav ukazatel <code>vitez</code> na toho, kdo má víc bodů (při shodě na prvního). Přes ukazatel mu přidej 10 bodů. Pak vypiš oba hráče jako <b>JMENO BODY</b>, každého na svůj řádek.',
+    starter: HS+`struct Hrac {
+    string jmeno;
+    int body;
+};
+
+int main() {
+    Hrac a, b;
+    cin >> a.jmeno >> a.body >> b.jmeno >> b.body;
+    Hrac* vitez = nullptr;
+    
+    cout << a.jmeno << " " << a.body << endl;
+    cout << b.jmeno << " " << b.body << endl;
+    return 0;
+}
+`,
+    stdin:'Tom 5 Eva 8',
+    solution: HS+`struct Hrac {
+    string jmeno;
+    int body;
+};
+
+int main() {
+    Hrac a, b;
+    cin >> a.jmeno >> a.body >> b.jmeno >> b.body;
+    Hrac* vitez = &a;
+    if (b.body > a.body) vitez = &b;
+    vitez->body += 10;
+    cout << a.jmeno << " " << a.body << endl;
+    cout << b.jmeno << " " << b.body << endl;
+    return 0;
+}
+`,
+    tests:[{in:'Tom 5 Eva 8',out:'Tom 5\nEva 18'},{in:'Tom 9 Eva 8',out:'Tom 19\nEva 8'},{in:'A 1 B 1',out:'A 11\nB 1'}], must:['->'],
+    hint:'Hrac* vitez = &a; if (b.body > a.body) vitez = &b; a pak vitez->body += 10;'},
+  { id:'w12b3', title:'Léčivý lektvar – objekt ve funkci',
+    theory:`<p>Když funkci předáš objekt normálně, dostane <b>kopii</b>. Změny se ztratí. S referencí <code>&amp;</code> pracuje s originálem:</p>
+<pre>void zran(Hrdina&amp; h, int kolik) {
+    h.zivoty -= kolik;
+}</pre>
+<p>Kdy co použít:</p>
+<ul><li><code>Hrdina&amp;</code>: funkce má objekt změnit,</li>
+<li><code>const Hrdina&amp;</code>: funkce se jen dívá,</li>
+<li><code>Hrdina*</code>: objekt nemusí existovat (může přijít <code>nullptr</code>).</li></ul>`,
+    task:'Hrdina začíná se 100 životy. Napiš funkce <code>zran</code> a <code>vylec</code>, obě berou <code>Hrdina&amp;</code> a číslo. Životy nesmí klesnout pod 0 ani stoupnout nad 100. Na vstupu jsou dvojice <code>zran 30</code> nebo <code>vylec 50</code>. Po každé vypiš <b>Zivoty: N</b>. Když klesnou na 0, vypiš ještě <b>Konec hry</b> a skonči.',
+    starter: HS+`struct Hrdina {
+    int zivoty = 100;
+};
+
+int main() {
+    Hrdina h;
+    string co;
+    int kolik;
+    while (cin >> co >> kolik) {
+        
+    }
+    return 0;
+}
+`,
+    stdin:'zran 30\nvylec 50\nzran 120',
+    solution: HS+`struct Hrdina {
+    int zivoty = 100;
+};
+
+void zran(Hrdina& h, int kolik) {
+    h.zivoty -= kolik;
+    if (h.zivoty < 0) h.zivoty = 0;
+}
+
+void vylec(Hrdina& h, int kolik) {
+    h.zivoty += kolik;
+    if (h.zivoty > 100) h.zivoty = 100;
+}
+
+int main() {
+    Hrdina h;
+    string co;
+    int kolik;
+    while (cin >> co >> kolik) {
+        if (co == "zran") {
+            zran(h, kolik);
+        } else {
+            vylec(h, kolik);
+        }
+        cout << "Zivoty: " << h.zivoty << endl;
+        if (h.zivoty == 0) {
+            cout << "Konec hry" << endl;
+            break;
+        }
+    }
+    return 0;
+}
+`,
+    tests:[{in:'zran 30\nvylec 50\nzran 120',out:'Zivoty: 70\nZivoty: 100\nZivoty: 0\nKonec hry'},{in:'zran 10\nzran 10\nvylec 5',out:'Zivoty: 90\nZivoty: 80\nZivoty: 85'},{in:'zran 100\nvylec 50',out:'Zivoty: 0\nKonec hry'}], must:['void\\s+zran\\s*\\(\\s*Hrdina\\s*&','void\\s+vylec\\s*\\(\\s*Hrdina\\s*&'],
+    hint:'Po odečtení zkontroluj if (h.zivoty < 0) h.zivoty = 0; podobně nahoře se stovkou. Smyčku ukonči přes break.'},
+  { id:'w12p2', title:'🏁 Projekt: Banka', project:true,
+    theory:`<p>🏁 <b>Projekt.</b> Banka s víc účty. Spojíš třídu, vector, ukazatele a <code>nullptr</code>.</p>
+<p>Rozděl si to:</p>
+<ol><li>Třída <code>Ucet</code> má jméno a zůstatek (<code>private</code>) a metody na vklad a výběr.</li>
+<li>Funkce <code>najdi</code> vrátí ukazatel na účet, nebo <code>nullptr</code>.</li>
+<li><code>main</code> čte příkazy a volá metody.</li></ol>
+<p>Převod je výběr z jednoho účtu a vklad na druhý. Udělej ho, jen když oba účty existují a výběr se povedl.</p>`,
+    task:`Příkazy na vstupu:
+<ul><li><code>zaloz JMENO</code>: nový účet s nulou,</li>
+<li><code>vklad JMENO N</code>,</li>
+<li><code>vyber JMENO N</code>: když peníze nestačí, vypiš <b>Malo penez</b>,</li>
+<li><code>prevod OD KOMU N</code>: stejné pravidlo,</li>
+<li><code>stav JMENO</code>: vypiš <b>JMENO: N Kc</b>.</li></ul>
+Když některý účet neexistuje, vypiš <b>Ucet neexistuje</b> a nic neměň.`,
+    starter: HSV+`class Ucet {
+private:
+    string jmeno;
+    int zustatek = 0;
+public:
+    Ucet(string j) { jmeno = j; }
+};
+
+int main() {
+    vector<Ucet> ucty;
+    string prikaz;
+    while (cin >> prikaz) {
+        
+    }
+    return 0;
+}
+`,
+    stdin:'zaloz Tom\nzaloz Eva\nvklad Tom 500\nprevod Tom Eva 200\nstav Tom\nstav Eva\nvyber Eva 900\nstav Petr',
+    solution: HSV+`class Ucet {
+private:
+    string jmeno;
+    int zustatek = 0;
+public:
+    Ucet(string j) { jmeno = j; }
+    string getJmeno() { return jmeno; }
+    void vloz(int n) { zustatek += n; }
+    bool vyber(int n) {
+        if (n > zustatek) return false;
+        zustatek -= n;
+        return true;
+    }
+    void vypis() { cout << jmeno << ": " << zustatek << " Kc" << endl; }
+};
+
+Ucet* najdi(vector<Ucet>& ucty, string jmeno) {
+    for (Ucet& u : ucty) {
+        if (u.getJmeno() == jmeno) return &u;
+    }
+    return nullptr;
+}
+
+int main() {
+    vector<Ucet> ucty;
+    string prikaz;
+    while (cin >> prikaz) {
+        string jmeno;
+        cin >> jmeno;
+        if (prikaz == "zaloz") {
+            ucty.push_back(Ucet(jmeno));
+            continue;
+        }
+        Ucet* u = najdi(ucty, jmeno);
+        Ucet* cil = nullptr;
+        int n = 0;
+        if (prikaz == "prevod") {
+            string komu;
+            cin >> komu;
+            cil = najdi(ucty, komu);
+        }
+        if (prikaz != "stav") cin >> n;
+
+        if (u == nullptr || (prikaz == "prevod" && cil == nullptr)) {
+            cout << "Ucet neexistuje" << endl;
+        } else if (prikaz == "vklad") {
+            u->vloz(n);
+        } else if (prikaz == "stav") {
+            u->vypis();
+        } else if (!u->vyber(n)) {
+            cout << "Malo penez" << endl;
+        } else if (prikaz == "prevod") {
+            cil->vloz(n);
+        }
+    }
+    return 0;
+}
+`,
+    tests:[{in:'zaloz Tom\nzaloz Eva\nvklad Tom 500\nprevod Tom Eva 200\nstav Tom\nstav Eva\nvyber Eva 900\nstav Petr',out:'Tom: 300 Kc\nEva: 200 Kc\nMalo penez\nUcet neexistuje'},{in:'zaloz A\nvklad A 50\nprevod A B 10\nstav A\nvyber A 50\nstav A\nvklad X 5',out:'Ucet neexistuje\nA: 50 Kc\nA: 0 Kc\nUcet neexistuje'},{in:'zaloz A\nzaloz B\nprevod A B 1\nstav B',out:'Malo penez\nB: 0 Kc'}],
+    must:['class\\s+Ucet','->','nullptr'],
+    hint:'Nejdřív načti celý příkaz včetně čísla, až pak kontroluj účty. Jinak by v cin zůstaly nepřečtené hodnoty.'},
   ]
 },
 {
@@ -985,6 +1832,29 @@ Na konci vypiš pole (3 řádky) a pak jedno z: <b>Vyhrál X</b>, <b>Vyhrál O</
 // Opakovací kvíz na konci každého světa: jedna otázka naráz.
 // q = otázka (HTML), o = možnosti (text), a = index správné, e = vysvětlení (HTML)
 const REVIEW = {
+w4b: [
+  {q:`Jaká čísla může dát <code>rand() % 6 + 1</code>?`, o:[`0 až 5`,`1 až 6`,`1 až 7`], a:1, e:`Zbytek po dělení šesti je 0 až 5 a jednička to posune.`},
+  {q:`Proč na začátku voláš <code>srand(time(NULL))</code>?`, o:[`Aby čísla byla při každém spuštění jiná`,`Aby program běžel rychleji`,`Aby rand vracel jen kladná čísla`], a:0, e:`Bez toho by <code>rand()</code> dával pokaždé stejnou řadu čísel.`},
+  {q:`Co vypíše <code>cout << "a\\\\b";</code>?`, o:[`a\\\\b`,`a\\b`,`ab`], a:1, e:`Dvě zpětná lomítka v kódu znamenají jedno na obrazovce.`},
+  {q:`Kdy skončí cyklus?<pre>while (pin != 1234 && pokusy < 3)</pre>`, o:[`Až když přestanou platit obě podmínky`,`Když přestane platit aspoň jedna`,`Nikdy`], a:1, e:`<code>&&</code> potřebuje, aby platilo obojí. Jakmile jedna část neplatí, cyklus končí.`},
+],
+w9b: [
+  {q:`Co udělá <code>v.pop_back()</code>?`, o:[`Smaže první prvek`,`Smaže poslední prvek`,`Vypíše poslední prvek`], a:1, e:`Maže z konce. Když chceš poslední prvek vidět, použij <code>v.back()</code>.`},
+  {q:`Vector má 5 prvků. Jaký index má poslední?`, o:[`5`,`4`,`-1`], a:1, e:`Počítá se od nuly, takže indexy jsou 0 až 4.`},
+  {q:`Co vypíše tenhle kód?<pre>cout << fixed << setprecision(2);
+cout << 7.5;</pre>`, o:[`7.5`,`7.50`,`8`], a:1, e:`<code>fixed</code> a <code>setprecision(2)</code> drží vždy dvě desetinná místa.`},
+  {q:`Proč je lepší jedna funkce s parametrem než stejný text napsaný třikrát?`, o:[`Změnu pak děláš jen na jednom místě`,`Program jinak nejde přeložit`,`Funkce vypisuje rychleji`], a:0, e:`Tomu se říká DRY, česky „neopakuj se“.`},
+],
+w12b: [
+  {q:`Co znamená <code>int* p = nullptr;</code>?`, o:[`p ukazuje na číslo 0`,`p neukazuje na nic`,`p je celé číslo`], a:1, e:`<code>nullptr</code> je prázdný ukazatel. Před použitím ho ověř přes <code>if</code>.`},
+  {q:`Máš <code>Pes* p</code>. Jak se dostaneš k jeho věku?`, o:[`p.vek`,`p->vek`,`*p->vek`], a:1, e:`Šipka patří k ukazateli, tečka k objektu.`},
+  {q:`Co vypíše tenhle kód?<pre>void pridej(Hrac h) { h.body += 10; }
+
+Hrac tom = {"Tom", 5};
+pridej(tom);
+cout << tom.body;</pre>`, o:[`15`,`5`,`10`], a:1, e:`Funkce dostala kopii. Aby měnila originál, musela by brát <code>Hrac&</code>.`},
+  {q:`Kdy dáš parametru přednost <code>const Hrac&</code>?`, o:[`Když funkce objekt jen čte`,`Když ho má změnit`,`Když nemusí existovat`], a:0, e:`Nic se nekopíruje a překladač hlídá, že objekt nezměníš.`},
+],
 w1: [
   {q:`Co vypíše tenhle řádek?<pre>cout << "Ahoj" << endl << "svete";</pre>`, o:[`Ahoj svete (na jednom řádku)`,`Ahoj, pod tím svete`,`Chybu při překladu`], a:1, e:`<code>endl</code> ukončí řádek, takže <code>svete</code> je o řádek níž.`},
   {q:`Čím začíná jednořádkový komentář?`, o:[`#`,`--`,`//`], a:2, e:`Všechno za <code>//</code> až do konce řádku překladač ignoruje.`},

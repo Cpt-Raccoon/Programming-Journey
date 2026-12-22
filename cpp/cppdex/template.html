@@ -434,8 +434,9 @@ function runJscpp(code,input){
   });
 }
 // České vysvětlivky k nejčastějším chybám g++. Platí první pravidlo, které sedí; $1, $2 jsou části hlášky.
-const STD_LIB={cout:'iostream',cin:'iostream',endl:'iostream',cerr:'iostream',string:'string',getline:'string',stoi:'string',to_string:'string',vector:'vector',map:'map',set:'set',sort:'algorithm',reverse:'algorithm',max_element:'algorithm',min_element:'algorithm',sqrt:'cmath',pow:'cmath',ifstream:'fstream',ofstream:'fstream',fstream:'fstream',unique_ptr:'memory',make_unique:'memory',runtime_error:'stdexcept',invalid_argument:'stdexcept',out_of_range:'stdexcept'};
+const STD_LIB={setprecision:'iomanip',fixed:'iostream',rand:'cstdlib',srand:'cstdlib',time:'ctime',cout:'iostream',cin:'iostream',endl:'iostream',cerr:'iostream',string:'string',getline:'string',stoi:'string',to_string:'string',vector:'vector',map:'map',set:'set',sort:'algorithm',reverse:'algorithm',max_element:'algorithm',min_element:'algorithm',sqrt:'cmath',pow:'cmath',ifstream:'fstream',ofstream:'fstream',fstream:'fstream',unique_ptr:'memory',make_unique:'memory',runtime_error:'stdexcept',invalid_argument:'stdexcept',out_of_range:'stdexcept'};
 const GXX_ERR=[
+  [/^base operand of '->' has non-pointer type/,'Šipka -> patří jen k ukazateli. U obyčejného objektu použij tečku.'],
   [/^expected ';' after (class|struct) definition/,'Za poslední složenou závorkou třídy nebo struktury chybí středník: };'],
   [/^expected '\}' at end of input/,'Chybí uzavírací složená závorka }. Každá { musí mít svou }.'],
   [/^expected '\('/,'Chybí kulatá závorka (. Podmínka u if, while a for se píše do závorek: if (a > 0).'],
