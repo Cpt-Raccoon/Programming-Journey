@@ -276,6 +276,7 @@ details.acc.lockd>summary{opacity:.55;cursor:not-allowed}
 <script type="text/plain" id="jscpp-lib">/*__JSCPP__*/</script>
 <script>/*__LESSONS__*/
 /*__LESSONS_PY__*/</script>
+<script>/*__LESSONS_GIT__*/</script>
 <script>
 (function(){
 'use strict';
@@ -287,6 +288,7 @@ const xpOf=l=>l.project?XP_PROJECT:XP_LESSON;
 const COURSES=[
   {id:'cpp',name:'C++',icon:'⚙️',lang:'cpp',file:'main.cpp',inLabel:'VSTUP (cin)',inPh:'Co program načte přes cin…',worlds:COURSE},
   {id:'py',name:'Python',icon:'🐍',lang:'python',file:'main.py',inLabel:'VSTUP (input)',inPh:'Co program načte přes input()…',worlds:(typeof COURSE_PY!=='undefined'?COURSE_PY:[]),serverOnly:true},
+  {id:'git',name:'Git a GitHub',icon:'🌿',lang:'git',file:'příkazy',inLabel:'',inPh:'',worlds:(typeof COURSE_GIT!=='undefined'?COURSE_GIT:[]),serverOnly:true},
 ].filter(c=>c.worlds.length);
 const courseById=id=>COURSES.find(c=>c.id===id)||COURSES[0];
 const needsServer=(c,w)=>!!(c.serverOnly||w.gxx);
@@ -380,9 +382,56 @@ async function hasServer(){
   try{const r=await fetch('api/health',{cache:'no-store'});const d=r.ok?await r.json():{};serverMode=d.ok===true;srvProgress=d.progress===true;}catch(e){serverMode=false;}
   return serverMode;
 }
-async function runCode(lang,code,input){
+async function runCode(lang,code,input,l){
+  if(lang==='git')return runGit(code,l);
   if(lang==='python')return runPython(code,input);
   return runCpp(code,input);
+}
+// Git: příkazy běží na serveru v čisté složce. setup ji připraví, check vypíše výsledný stav (r.state).
+async function runGit(code,l){
+  if(!await hasServer())return {ok:false,out:'',err:'NOSERVER',state:''};
+  try{
+    const r=await fetch('api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang:'git',code,setup:l&&l.setup||'',check:l&&l.check||''})});
+    return await r.json();
+  }catch(e){return {ok:false,out:'',err:'Server neodpovídá: '+e.message,state:''};}
+}
+// Česká vysvětlivka k první potíži ve výpisu terminálu.
+const GIT_ERR=[
+  [/^fatal: not a git repository/m,'V téhle složce není repozitář. Buď chybí git init, nebo ses přes cd nepřesunul do správné složky.'],
+  [/^fatal: pathspec '(.+?)' did not match any files/m,'Soubor „$1“ tu není. Zkontroluj název a přes ls se podívej, co ve složce je.'],
+  [/^error: pathspec '(.+?)' did not match/m,'Git nezná „$1“. Zkontroluj název souboru nebo větve. Zpráva u commit -m musí být v uvozovkách.'],
+  [/^fatal: invalid reference: (.+)/m,'Větev „$1“ neexistuje. Novou vytvoříš přes git switch -c název.'],
+  [/^fatal: a branch named '(.+?)' already exists/m,'Větev „$1“ už existuje. Přepni se do ní bez -c.'],
+  [/^Aborting commit due to empty commit message/m,'Commit potřebuje zprávu: git commit -m "co jsem udělal".'],
+  [/^(?:\*\*\* Please tell me who you are|Author identity unknown)/m,'Git neví, kdo jsi. Nastav user.name a user.email přes git config --global.'],
+  [/\$ git commit[^\n]*\n(?:(?![^\n]*\$ )[^\n]*\n)*?(?:nothing (?:added )?to commit|no changes added to commit)/,'Není co uložit. Nejdřív změny připrav přes git add.'],
+  [/^CONFLICT(?![\s\S]*(?:^\[|merge --abort))/m,'Konflikt je v pořádku, jen čeká na tebe. Uprav soubor, pak git add a git commit.'],
+  [/^error: .*not possible because you have unmerged files|^fatal: Exiting because of an unresolved conflict/m,'Rozdělané slučování. Nejdřív vyřeš konflikt, pak git add a git commit.'],
+  [/^fatal: Need to specify how to reconcile divergent branches/m,'Ty i GitHub máte nové commity. Řekni gitu, ať je sloučí: git pull --no-rebase.'],
+  [/^ ! \[rejected\](?![\s\S]*^   \w+\.\.\w+ +\S+ -> \S+$)/m,'Na GitHubu jsou commity, které nemáš. Nejdřív je stáhni přes git pull --no-rebase a pak zkus push znovu.'],
+  [/^fatal: The current branch (\S+) has no upstream branch/m,'Větev $1 ještě není na GitHubu. Poprvé napiš git push -u origin $1.'],
+  [/^fatal: No configured push destination/m,'Repozitář neví, kam posílat. Přidej adresu přes git remote add origin adresa.'],
+  [/^error: remote origin already exists/m,'Adresa origin už je nastavená. Změníš ji přes git remote set-url origin adresa.'],
+  [/^fatal: 'origin' does not appear to be a git repository/m,'Adresa origin není nastavená, nebo na ní repozitář není. Zkontroluj ji přes git remote -v a případně přidej přes git remote add origin adresa.'],
+  [/^fatal: '(.+?)' does not appear to be a git repository/m,'Na adrese „$1“ žádný repozitář není. Zkontroluj ji přes git remote -v.'],
+  [/^fatal: repository '(.+?)' does not exist/m,'Repozitář „$1“ neexistuje. Zkontroluj adresu.'],
+  [/^error: src refspec (\S+) does not match any/m,'Větev $1 neexistuje, nebo v ní ještě není žádný commit.'],
+  [/^merge: (.+?) - not something we can merge/m,'Větev „$1“ neexistuje. Seznam větví ukáže git branch.'],
+  [/^error: the branch '(.+?)' is not fully merged/im,'Větev „$1“ má commity, které nejsou sloučené. Nejdřív ji slouč přes git merge.'],
+  [/^error: Your local changes to the following files would be overwritten/m,'Máš neuložené změny. Nejdřív je ulož přes git commit, nebo odlož přes git stash.'],
+  [/^fatal: your current branch .* does not have any commits yet/m,'V repozitáři ještě není žádný commit. Nejdřív git add a git commit.'],
+  [/^fatal: (?:could not read Username|unable to access 'https?:)/m,'Aplikace na opravdový GitHub nesahá. Použij adresu ze zadání, začíná ~/github.'],
+  [/^git: '(.+?)' is not a git command/m,'Příkaz git $1 neexistuje. Nepřeklepl ses?'],
+  [/line \d+: (.+?): command not found/,'Příkaz „$1“ neexistuje. Nepřeklepl ses?'],
+  [/unexpected EOF while looking for matching/,'Některá uvozovka nemá svůj konec.'],
+  [/line \d+: cd: (.+?): No such file or directory/,'Složka „$1“ tu není. Přes ls se podívej, co tu je.'],
+  [/: No such file or directory/,'Takový soubor nebo složka tu není. Zkontroluj název a přes pwd i to, kde jsi.'],
+  [/^mkdir: .*File exists/m,'Složka s tímhle názvem už existuje.'],
+];
+function gitTip(out){
+  let best=null;
+  for(const [re,cz] of GIT_ERR){const m=re.exec(out);if(m&&(!best||m.index<best.i))best={i:m.index,t:cz.replace(/\$(\d)/g,(x,n)=>m[+n]||'')};}
+  return best?best.t:'';
 }
 async function runPython(code,input){
   if(!await hasServer())return {ok:false,out:'',err:'NOSERVER'};
@@ -527,7 +576,7 @@ function crashTip(e){
 function prettyErr(e){
   if(e==='TIMEOUT'||/time limit|timeout/i.test(e))return '⏱️ Program běžel moc dlouho (víc než 3 s). Nemáš nekonečný cyklus?';
   let m;
-  if(e==='NOSERVER')return '🖥️ Python běží jen na serveru. Otevři Programming Journey na NASu.';
+  if(e==='NOSERVER')return '🖥️ Tohle běží jen na serveru. Otevři Programming Journey na NASu.';
   if(e.startsWith('PY:'))return prettyPy(e.slice(3));
   if(e.startsWith('GXX:'))return prettyGxx(e.slice(4));
   if((m=/Parsing Failure:\s*\n?line (\d+) \(column (\d+)\)/.exec(e))){
@@ -663,20 +712,20 @@ function viewLesson(id){
     show();
     return;
   }
-  const t0=l.tests[0]||{in:'',out:''};
+  const t0=l.tests[0]||{in:'',out:''},git=c.lang==='git';
   app.innerHTML=`<div class="lw"><div class="left">${head}
     <div class="sec"><div class="ltitle">${esc(l.title)}</div></div>
     <div class="sec theory"><h2>📖 Teorie</h2>${l.theory}</div>
-    ${needsServer(c,w)?`<div class="sec only-jscpp"><div class="verdict bad">🖥️ Tahle lekce potřebuje server (${c.lang==='python'?'Python':'skutečný g++'}). V samostatném souboru ji nespustíš, otevři Programming Journey na NASu.</div></div>`:''}
+    ${needsServer(c,w)?`<div class="sec only-jscpp"><div class="verdict bad">🖥️ Tahle lekce potřebuje server (${c.lang==='python'?'Python':c.lang==='git'?'skutečný git':'skutečný g++'}). V samostatném souboru ji nespustíš, otevři Programming Journey na NASu.</div></div>`:''}
     <div class="sec" id="taskSec"><h2>${l.project?'🏁 Projekt':'🎯 Tvůj úkol'}</h2>
       <div class="goal"><div class="what">${l.task}</div>
       <ol class="steps" id="steps">
-        <li data-s="1"><span class="n">1</span>Napiš kód do editoru</li>
+        <li data-s="1"><span class="n">1</span>${git?'Napiš příkazy, každý na svůj řádek':'Napiš kód do editoru'}</li>
         <li data-s="2"><span class="n">2</span>Klikni na ▶ Spustit a podívej se do terminálu</li>
-        <li data-s="3"><span class="n">3</span>Když výstup sedí, klikni na ✓ Odevzdat</li>
+        <li data-s="3"><span class="n">3</span>Když ${git?'stav':'výstup'} sedí, klikni na ✓ Odevzdat</li>
       </ol></div></div>
-    <div class="sec"><h2>🔍 Příklad, jak to má fungovat</h2>
-      <div class="expect">${t0.in?`<div class="box"><div class="k">Vstup</div><pre>${esc(t0.in)}</pre></div>`:''}<div class="box"><div class="k">Správný výstup</div><pre>${esc(t0.out)||'(nic)'}</pre></div></div></div>
+    <div class="sec"><h2>${git?'🔍 Jak má složka nakonec vypadat':'🔍 Příklad, jak to má fungovat'}</h2>
+      <div class="expect">${t0.in?`<div class="box"><div class="k">Vstup</div><pre>${esc(t0.in)}</pre></div>`:''}<div class="box"><div class="k">${git?'Cílový stav':'Správný výstup'}</div><pre>${esc(t0.out)||'(nic)'}</pre></div></div></div>
     <div class="sec"><h2>🆘 Pomoc</h2>
       <details class="acc" id="dHint"><summary>💡 Nápověda</summary><div>${esc(l.hint)}</div></details>
       <details class="acc lockd" id="dSol"><summary>👀 Řešení <span class="small" id="solNote">(otevře se po nápovědě)</span></summary><div><pre>${esc(l.solution)}</pre></div></details>
@@ -684,7 +733,7 @@ function viewLesson(id){
   </div>
   <div class="right">
     <div id="edhost" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
-    <div class="stdinrow"><label for="stdin">${c.inLabel}</label><textarea id="stdin" rows="1" placeholder="${c.inPh}">${esc(l.stdin||'')}</textarea></div>
+    <div class="stdinrow"${git?' style="display:none"':''}><label for="stdin">${c.inLabel}</label><textarea id="stdin" rows="1" placeholder="${c.inPh}">${esc(l.stdin||'')}</textarea></div>
     <div class="actbar"><button class="b gh" id="bReset" title="Vrátit původní kód">↺ Začít znovu</button><span class="sp"></span>
       <button class="b run" id="bRun">▶ Spustit</button><button class="b sub" id="bSub">✓ Odevzdat</button></div>
     <div class="term"><div class="th">Terminál</div><div class="tb" id="out"><div class="empty">Klikni na ▶ Spustit (nebo Ctrl+Enter) a výsledek se ukáže tady.</div></div></div>
@@ -707,25 +756,28 @@ function viewLesson(id){
   const busy=b=>{bRun.disabled=bSub.disabled=b;};
   async function doRun(){
     busy(true);out.innerHTML='<span class="small">Běží…</span>';
-    const r=await runCode(c.lang,ed.get(),document.getElementById('stdin').value);busy(false);
+    const r=await runCode(c.lang,ed.get(),document.getElementById('stdin').value,l);busy(false);
     out.innerHTML=esc(r.out||'')+(r.ok?(r.out?'':'<span class="small">(program nic nevypsal)</span>'):'\n<span class="err">'+esc(prettyErr(r.err))+'</span>');
+    if(git&&r.ok){out.innerHTML+=gitAfter(r);out.scrollTop=out.scrollHeight;}
     if(r.ok&&st<3)setStep(3);
   }
+  const gitAfter=r=>{const tip=gitTip(r.out||'');return (tip?`\n<span class="err">💡 ${esc(tip)}</span>\n`:'')+`\n<b>🔎 Stav teď:</b>\n${esc(r.state||'')}`;};
   async function doSubmit(){
     busy(true);out.innerHTML='<span class="small">Kontroluju řešení…</span>';
     const code=ed.get();let all=true,html='',first='';
-    const bare=c.lang==='python'?code.replace(/#.*$/gm,''):code.replace(/\/\/.*$/gm,'').replace(/\/\*[\s\S]*?\*\//g,'');
+    const bare=git?code.replace(/^\s*#.*$/gm,''):c.lang==='python'?code.replace(/#.*$/gm,''):code.replace(/\/\/.*$/gm,'').replace(/\/\*[\s\S]*?\*\//g,'');
     const missing=(l.must||[]).filter(m=>!new RegExp(m).test(bare));
     for(let i=0;i<l.tests.length;i++){
-      const t=l.tests[i];const r=await runCode(c.lang,code,t.in);
-      const pass=r.ok&&norm(r.out)===norm(t.out);all=all&&pass;
-      if(i===0)first=esc(r.out||'')+(r.ok?'':'\n<span class="err">'+esc(prettyErr(r.err))+'</span>');
-      html+=`<div class="t ${pass?'p':'f'}">${pass?'✅':'❌'} Test ${i+1}${t.in?` – vstup: <code>${esc(t.in.replace(/\n/g,' ⏎ '))}</code>`:''}${pass?'':`<pre>Očekáváno:\n${esc(t.out)}\n\nTvůj výstup:\n${r.ok?esc(r.out||'(nic)'):esc(prettyErr(r.err))}</pre>`}</div>`;
+      const t=l.tests[i];const r=await runCode(c.lang,code,t.in,l);const got=git?r.state:r.out;
+      const pass=r.ok&&norm(got)===norm(t.out);all=all&&pass;
+      const tip=git&&!pass&&r.ok?gitTip(r.out||''):'';
+      if(i===0)first=esc(r.out||'')+(tip?`\n<span class="err">💡 ${esc(tip)}</span>`:'')+(r.ok?'':'\n<span class="err">'+esc(prettyErr(r.err))+'</span>');
+      html+=`<div class="t ${pass?'p':'f'}">${pass?'✅':'❌'} Test ${i+1}${t.in?` – vstup: <code>${esc(t.in.replace(/\n/g,' ⏎ '))}</code>`:''}${pass?'':`<pre>Očekáváno:\n${esc(t.out)}\n\n${git?'Tvůj stav':'Tvůj výstup'}:\n${r.ok?esc(got||'(nic)'):esc(prettyErr(r.err))}</pre>`}</div>`;
       if(!pass&&!r.ok)break;
     }
     if(missing.length){
       const what=missing.map(m=>`<code>${esc(mustText(m))}</code>`).join(', ');
-      html+=all?`<div class="t f">❌ Výstup sedí, ale v kódu chybí to, co lekce procvičuje: ${what}</div>`
+      html+=all?`<div class="t f">❌ ${git?'Stav':'Výstup'} sedí, ale ${git?'v příkazech':'v kódu'} chybí to, co lekce procvičuje: ${what}</div>`
         :`<div class="t">💡 V kódu ještě chybí to, co lekce procvičuje: ${what}</div>`;
       all=false;
     }
@@ -735,7 +787,7 @@ function viewLesson(id){
     else{fails++;if(fails>=2)unlockSol();}
   }
   bRun.onclick=doRun;host.addEventListener('run',doRun);bSub.onclick=doSubmit;
-  document.getElementById('bReset').onclick=()=>{ed.set(l.starter);setStep(1);toast('Kód vrácen na začátek');};
+  document.getElementById('bReset').onclick=()=>{ed.set(l.starter);setStep(1);toast('Vráceno na začátek');};
 }
 
 function complete(id){
@@ -750,7 +802,7 @@ function complete(id){
   const nx=nextLesson();
   document.getElementById('winIcon').textContent=worldBonus?x.w.icon:'🎉';
   document.getElementById('winTitle').textContent=worldBonus?'Svět dokončen!':'Lekce splněna!';
-  document.getElementById('winText').innerHTML=worldBonus?`Získal jsi odznak <b>${esc(x.w.title)}</b>!`:(first?'Výborně, kód funguje.':'Tuhle už máš – ale opakování je matka moudrosti.');
+  document.getElementById('winText').innerHTML=worldBonus?`Získal jsi odznak <b>${esc(x.w.title)}</b>!`:(first?'Výborně, funguje to.':'Tuhle už máš – ale opakování je matka moudrosti.');
   document.getElementById('winXp').textContent=first?('+'+gain+' XP'):'+0 XP';
   const nb=document.getElementById('winNext');
   nb.textContent=nx?'Další lekce ➜':'Zpět na mapu';
@@ -763,28 +815,29 @@ document.getElementById('winStay').onclick=hideWin;
 
 function viewSandbox(){
   setNav('sandbox');
-  const py=(S.sbLang||curCourse().lang)==='python'&&COURSES.some(k=>k.lang==='python');
-  const lang=py?'python':'cpp',kc=py?'sbPy':'sb',ki=py?'sbPyIn':'sbIn';
-  const def=py?'# Pískoviště: zkoušej si cokoliv!\nfor i in range(1, 6):\n    print(i, "na druhou =", i ** 2)\n'
+  const want=S.sbLang||curCourse().lang,lang=COURSES.some(k=>k.lang===want)?want:'cpp';
+  const py=lang==='python',git=lang==='git',kc=py?'sbPy':git?'sbGit':'sb',ki=py?'sbPyIn':git?'sbGitIn':'sbIn';
+  const def=git?'# Pískoviště: každé spuštění začíná v prázdné složce.\ngit init\necho "Ahoj" > ahoj.txt\ngit add ahoj.txt\ngit commit -m "První verze"\ngit log --oneline\n':py?'# Pískoviště: zkoušej si cokoliv!\nfor i in range(1, 6):\n    print(i, "na druhou =", i ** 2)\n'
     :'#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    cout << "Pískoviště – zkoušej si cokoliv!" << endl;\n    for (int i = 1; i <= 5; i++) {\n        cout << i << " na druhou = " << pow(i, 2) << endl;\n    }\n    return 0;\n}\n';
   const tabs=COURSES.length>1?`<div class="ctabs">${COURSES.map(k=>`<a href="#" class="ctab${k.lang===lang?' on':''}" data-lang="${k.lang}">${k.icon} ${esc(k.name)}</a>`).join('')}</div>`:'';
   app.innerHTML=`<div class="crumbs">🧪 Pískoviště – volné psaní kódu, nic se nehodnotí.</div>${tabs}
   <div class="grid"><div><div id="edhost"></div>
-   <div class="ed" style="margin-top:10px"><div class="io"><label>Vstup (stdin)</label><textarea id="stdin" placeholder="${py?'Vstup pro input()…':'Vstup pro cin…'}">${esc(S[ki]||'')}</textarea></div></div>
+   <div class="ed" style="margin-top:10px${git?';display:none':''}"><div class="io"><label>Vstup (stdin)</label><textarea id="stdin" placeholder="${py?'Vstup pro input()…':'Vstup pro cin…'}">${esc(S[ki]||'')}</textarea></div></div>
    <div class="btns"><button class="b run" id="bRun">▶ Spustit</button><button class="b gh" id="bReset">↺ Výchozí</button></div></div>
    <div><div class="out" id="out" style="min-height:200px"><div class="h">KONZOLE</div></div>
-   ${py?`<div class="card" style="margin-top:14px"><h2 class="pix" style="font-size:10px">Python 3</h2>
+   ${git?`<div class="card" style="margin-top:14px"><h2 class="pix" style="font-size:10px">Skutečný git</h2>
+   <p class="small" style="margin:0">Příkazy běží na serveru ve skutečném terminálu. Po každém spuštění se složka smaže, takže nic nepokazíš.</p></div>`:py?`<div class="card" style="margin-top:14px"><h2 class="pix" style="font-size:10px">Python 3</h2>
    <p class="small" style="margin:0">Kód běží na serveru ve skutečném Pythonu 3. Program smí běžet nejvýš 3 s.</p></div>`:`<div class="card only-server" style="margin-top:14px"><h2 class="pix" style="font-size:10px">Skutečný g++</h2>
    <p class="small" style="margin:0">Kód se překládá na serveru přes g++ (C++17), takže funguje i <code>string</code>, <code>vector</code>, třídy, reference a <code>new</code>. Program smí běžet nejvýš 3 s.</p></div>
    <div class="card only-jscpp" style="margin-top:14px"><h2 class="pix" style="font-size:10px">Co interpret umí</h2>
    <p class="small" style="margin:0">✅ <code>iostream</code>, <code>cmath</code>, <code>cstring</code>, <code>cstdio</code>, proměnné, if/switch, cykly, funkce, rekurze, pole, 2D pole, ukazatele.<br>❌ <code>string</code>, <code>vector</code>, <code>class/struct</code>, reference <code>int&amp;</code>, <code>new</code>. Na ty použij g++ na PC.</p></div>`}</div></div>`;
   app.querySelectorAll('[data-lang]').forEach(a=>a.onclick=e=>{e.preventDefault();S.sbLang=a.dataset.lang;save();viewSandbox();});
   const host=document.getElementById('edhost');
-  const ed=editor(host,S[kc]!=null?S[kc]:def,v=>{S[kc]=v;save();},py?'piskoviste.py':'piskoviste.cpp');
+  const ed=editor(host,S[kc]!=null?S[kc]:def,v=>{S[kc]=v;save();},py?'piskoviste.py':git?'příkazy':'piskoviste.cpp');
   const si=document.getElementById('stdin');si.oninput=()=>{S[ki]=si.value;save();};
   const out=document.getElementById('out'),bRun=document.getElementById('bRun');
-  async function doRun(){bRun.disabled=true;out.innerHTML='<div class="h">KONZOLE</div><span class="small">Běží…</span>';const r=await runCode(lang,ed.get(),si.value);bRun.disabled=false;
-    out.innerHTML='<div class="h">KONZOLE</div>'+esc(r.out||'')+(r.ok?'':'\n<span class="err">'+esc(prettyErr(r.err))+'</span>');}
+  async function doRun(){bRun.disabled=true;out.innerHTML='<div class="h">KONZOLE</div><span class="small">Běží…</span>';const r=await runCode(lang,ed.get(),si.value,git?{setup:'git config --global user.name "Tom"; git config --global user.email "tom@example.com"'}:null);bRun.disabled=false;
+    out.innerHTML='<div class="h">KONZOLE</div>'+esc(r.out||'')+(r.ok?'':'\n<span class="err">'+esc(prettyErr(r.err))+'</span>');if(git&&r.ok){const t=gitTip(r.out||'');if(t)out.innerHTML+='\n<span class="err">💡 '+esc(t)+'</span>';}}
   bRun.onclick=doRun;host.addEventListener('run',doRun);
   document.getElementById('bReset').onclick=()=>ed.set(def);
 }
