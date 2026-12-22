@@ -5,6 +5,8 @@ Jen standardní knihovna Pythonu, žádné závislosti.
   GET  /api/health      -> {"ok": true, "langs": [...]}
   POST /api/run         -> {"lang": "cpp"|"python", "code": "...", "input": "..."}
                            <- {"ok": bool, "out": "...", "err": "...", "phase": "compile"|"run"}
+                           lang "git": code jsou příkazy pro terminál, navíc "setup" (příprava složky)
+                           a "check" (vypíše výsledný stav), odpověď má navíc "state"
   GET  /api/progress    -> uložený postup (JSON), {} když zatím žádný není
   PUT  /api/progress    -> sloučí poslaný postup s uloženým a vrátí výsledek
                            (s hlavičkou X-Reset: 1 uložený postup nahradí)
@@ -100,7 +102,7 @@ RUN_LIMITS = _limits_for(int(RUN_TIMEOUT) + 1, MEM_LIMIT, 1024 * 1024)
 COMPILE_LIMITS = _limits_for(int(COMPILE_TIMEOUT) + 1, 1024 * 1024 * 1024, 64 * 1024 * 1024)
 
 
-def _run(cmd, stdin, cwd, timeout, limits):
+def _run(cmd, stdin, cwd, timeout, limits, run_dir=None, extra_env=None, merge_err=False):
     # Výstup jde do souborů (ne do paměti serveru); jejich velikost hlídá RLIMIT_FSIZE.
     out_path, err_path = os.path.join(cwd, ".out"), os.path.join(cwd, ".err")
     with open(out_path, "wb") as fo, open(err_path, "wb") as fe:
@@ -111,10 +113,10 @@ def _run(cmd, stdin, cwd, timeout, limits):
             cmd,
             stdin=subprocess.PIPE,
             stdout=fo,
-            stderr=fe,
-            cwd=cwd,
+            stderr=subprocess.STDOUT if merge_err else fe,
+            cwd=run_dir or cwd,
             preexec_fn=limits,
-            env={"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": cwd, "LANG": "C.UTF-8"},
+            env={"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": cwd, "LANG": "C.UTF-8", **(extra_env or {})},
         )
     timed_out = False
     try:
@@ -136,7 +138,57 @@ def _run(cmd, stdin, cwd, timeout, limits):
     return p.returncode, read(out_path), read(err_path), timed_out
 
 
-def run_code(lang, code, stdin):
+# Před každým příkazem vypíše složku a příkaz, takže výstup vypadá jako skutečný terminál.
+GIT_PROMPT = """unset BASH_ENV
+trap 'printf "%s\\$ %s\\n" "${PWD##*/}" "$BASH_COMMAND"' DEBUG
+"""
+GIT_SYSTEM = """[init]
+\tdefaultBranch = main
+[core]
+\tpager = cat
+\teditor = true
+[gc]
+\tauto = 0
+[advice]
+\tdefaultBranchName = false
+"""
+
+
+def run_git(work, code, setup, check):
+    """Příkazy pro terminál: příprava složky, příkazy studenta a výpis výsledného stavu."""
+    home = os.path.join(work, "home")
+    start = os.path.join(home, "prace")
+    os.makedirs(start)
+    files = {"setup.sh": setup, "main.sh": code + "\n", "check.sh": f"cd {start} || exit\n{check}",
+             "prompt.sh": GIT_PROMPT, "gitconfig": GIT_SYSTEM}
+    for name, text in files.items():
+        with open(os.path.join(work, name), "w", encoding="utf-8") as f:
+            f.write(text)
+    if RUN_UID is not None:
+        os.chown(home, RUN_UID, RUN_UID)
+        os.chown(start, RUN_UID, RUN_UID)
+    env = {"HOME": home, "GIT_CONFIG_SYSTEM": os.path.join(work, "gitconfig"),
+           "GIT_TERMINAL_PROMPT": "0", "TERM": "dumb"}
+
+    def step(name, run_dir, **kw):
+        return _run(["bash", os.path.join(work, name)], "", work, RUN_TIMEOUT, RUN_LIMITS, run_dir, **kw)
+
+    rc, _, err, to = step("setup.sh", start, extra_env=env)
+    if to or rc != 0:
+        return {"ok": False, "out": "", "err": "Přípravu lekce se nepodařilo spustit. " + err, "phase": "run", "state": ""}
+    _, out, _, to = step("main.sh", start, merge_err=True,
+                         extra_env={**env, "BASH_ENV": os.path.join(work, "prompt.sh")})
+    out = out.replace(work + "/main.sh: ", "").replace(home, "~")
+    if to:
+        return {"ok": False, "out": out, "err": "TIMEOUT", "phase": "run", "state": ""}
+    _, state, _, to = step("check.sh", home, extra_env=env)
+    if to:
+        return {"ok": False, "out": out, "err": "TIMEOUT", "phase": "run", "state": ""}
+    # Neúspěšný příkaz není pád programu: rozhoduje výsledný stav.
+    return {"ok": True, "out": out, "err": "", "phase": "run", "state": state.replace(home, "~")}
+
+
+def run_code(lang, code, stdin, setup="", check=""):
     work = tempfile.mkdtemp(prefix="pj-")
     try:
         if RUN_UID is not None:
@@ -161,6 +213,8 @@ def run_code(lang, code, stdin):
             with open(os.path.join(work, "main.py"), "w", encoding="utf-8") as f:
                 f.write(code)
             cmd = ["python3", "-I", "main.py"]
+        elif lang == "git":
+            return run_git(work, code, setup, check)
         else:
             return {"ok": False, "out": "", "err": f"Neznámý jazyk: {lang}", "phase": "run"}
 
@@ -206,7 +260,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/api/health":
-            return self._json(200, {"ok": True, "langs": ["cpp", "python"], "progress": bool(PROGRESS_FILE)})
+            return self._json(200, {"ok": True, "langs": ["cpp", "python", "git"], "progress": bool(PROGRESS_FILE)})
         if self.path == "/api/progress":
             if not PROGRESS_FILE:
                 return self._json(404, {"ok": False, "err": "Ukládání na server není zapnuté"})
@@ -240,14 +294,15 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(413, {"ok": False, "err": "Kód je moc dlouhý"})
             d = json.loads(self.rfile.read(n) or b"{}")
             code, stdin, lang = str(d.get("code", "")), str(d.get("input", "")), str(d.get("lang", "cpp"))
+            setup, check = str(d.get("setup", "")), str(d.get("check", ""))
         except Exception:
             return self._json(400, {"ok": False, "err": "Špatný požadavek"})
-        if len(code) > MAX_CODE:
+        if len(code) + len(setup) + len(check) > MAX_CODE:
             return self._json(413, {"ok": False, "err": "Kód je moc dlouhý"})
         if not slots.acquire(timeout=15):
             return self._json(503, {"ok": False, "err": "Server je zaneprázdněný, zkus to znovu"})
         try:
-            return self._json(200, run_code(lang, code, stdin))
+            return self._json(200, run_code(lang, code, stdin, setup, check))
         finally:
             slots.release()
 

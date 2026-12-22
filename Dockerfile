@@ -1,9 +1,9 @@
-# Programming Journey: web + server, který spouští C++ (g++) a Python.
+# Programming Journey: web + server, který spouští C++ (g++), Python a git.
 FROM python:3.12-slim
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends g++ \
- && g++ --version \
+ && apt-get install -y --no-install-recommends g++ git \
+ && g++ --version && git --version \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin runner
 

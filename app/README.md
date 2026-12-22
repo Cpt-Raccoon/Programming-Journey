@@ -1,6 +1,6 @@
 # Programming Journey na TrueNASu
 
-Aplikace je jeden Docker kontejner. Obsahuje web (C++dex) a malý server, který překládá a spouští kód skutečným `g++` (C++17) a `python3`.
+Aplikace je jeden Docker kontejner. Obsahuje web (C++dex) a malý server, který překládá a spouští kód skutečným `g++` (C++17), `python3` a `git`.
 
 - Obraz: `ghcr.io/cpt-raccoon/programming-journey:latest`. Sestaví ho GitHub Actions při každém pushi do `main` a předtím otestuje všechny lekce.
 - Port: `8380`. Adresa doma bude `http://192.168.1.64:8380`, přes Tailscale `http://<tailscale-jméno-nasu>:8380`.

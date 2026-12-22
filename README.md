@@ -1,13 +1,13 @@
 # Programming Journey
 
-Moje cesta programováním. Kurzy C++ a Python, později přibudou další.
+Moje cesta programováním. Kurzy C++, Python a Git a GitHub, později přibudou další.
 
 ## Struktura
 
 | Složka | Co v ní je |
 |---|---|
 | `cpp/cppdex/` | C++dex, moje výuková stránka na C++ ve stylu Codédexu (lekce, XP, levely). Podrobnosti jsou v [README](cpp/cppdex/README.md). |
-| `app/` | Server pro TrueNAS, který web servíruje a spouští kód přes skutečný g++ a Python. Instalace je v [app/README.md](app/README.md). |
+| `app/` | Server pro TrueNAS, který web servíruje a spouští kód přes skutečný g++, Python a git. Instalace je v [app/README.md](app/README.md). |
 | `Dockerfile` | Sestavení obrazu `ghcr.io/cpt-raccoon/programming-journey` (dělá GitHub Actions). |
 
 Další složky (`cpp/exercises/`, `cpp/projects/`, později `python/` a další jazyky) přibudou podle osnovy.
@@ -83,3 +83,18 @@ Kurz běží jen na serveru (skutečný Python 3). Lekce jsou v `cpp/cppdex/less
 ### Dál (návrh)
 
 Bonusové lekce podle kódu projektu Quentin, až bude hotový.
+
+## Osnova Git a GitHub
+
+Kurz běží jen na serveru (skutečný git). Lekce jsou v `cpp/cppdex/lessons-git.js`. Píšou se příkazy pro terminál a kontroluje se výsledný stav složky, ne výpis.
+
+| Svět | Téma |
+|---|---|
+| 1 | Příkazová řádka: pwd, ls, mkdir, cd, echo, cp, mv, rm |
+| 2 | První repozitář: config, init, status, add, commit, diff, log, .gitignore, README |
+| 3 | Vracení změn: restore, amend, revert, starší verze |
+| 4 | Větve: switch, merge, konflikt, stash |
+| 5 | Vzdálený repozitář: remote, push, clone, pull, odmítnutý push |
+| 6 | GitHub doopravdy: repozitář na webu, přihlášení, pull request, fork, issue, tag |
+
+GitHub v úkolech nahrazuje složka `~/github` na serveru. Práci na opravdovém GitHubu aplikace neověřuje, proto jsou ve světě 6 kvízy.
