@@ -319,6 +319,133 @@ while x != 0:
   ]
 },
 {
+  id:'py4b', title:'Náhoda a malé programy', icon:'🎲', color:'#ffc078',
+  desc:'Náhodná čísla, vzorce, pokusy na PIN a osobnostní kvíz.',
+  lessons:[
+  { id:'py4b0', title:'Datové typy – type',
+    theory:`<p>Každá hodnota má svůj <b>typ</b>. Základní čtyři:</p>
+<pre>int      # celé číslo:       42
+float    # desetinné číslo:  3.5
+str      # text:             "ahoj"
+bool     # pravda/nepravda:  True, False</pre>
+<p>Na typ se zeptáš funkcí <code>type</code>. Samotné jméno typu dostaneš přes <code>__name__</code>:</p>
+<pre>type(42)              # &lt;class 'int'&gt;
+type(42).__name__     # int</pre>
+<p>Uvozovky rozhodují: <code>42</code> je číslo, ale <code>"42"</code> je text. S textem se počítat nedá, dokud ho nepřevedeš.</p>`,
+    task:`Načti jeden řádek a vypiš jeho typ, potom ho převeď na <code>int</code> a vypiš typ znovu. Nakonec vypiš typ poloviny (<code>cislo / 2</code>) a typ porovnání (<code>cislo > 10</code>):<pre>str
+int
+float
+bool</pre>Na poslední řádek vypiš samotnou polovinu.`,
+    starter:`vstup = input()\nprint(type(vstup).__name__)\n`,
+    stdin:'42',
+    solution:`vstup = input()\nprint(type(vstup).__name__)\ncislo = int(vstup)\nprint(type(cislo).__name__)\nprint(type(cislo / 2).__name__)\nprint(type(cislo > 10).__name__)\nprint(cislo / 2)\n`,
+    tests:[{in:'42',out:'str\nint\nfloat\nbool\n21.0'},{in:'7',out:'str\nint\nfloat\nbool\n3.5'}],
+    must:['type\\('],
+    hint:'print(type(cislo / 2).__name__). Dělení dává vždycky float, i když vyjde celé číslo.'},
+  { id:'py4b1', title:'Vzorec: přepona trojúhelníku',
+    theory:`<p>Program je často jen vzorec přepsaný do kódu. Načteš vstup, spočítáš a vypíšeš.</p>
+<p>Mocninu píšeš jako <code>**</code>. Odmocnina je mocnina na 0.5:</p>
+<pre>5 ** 2         # 25
+25 ** 0.5      # 5.0</pre>
+<p>Pozor na závorky. Mocnina má přednost před sčítáním:</p>
+<pre>9 + 16 ** 0.5      # 13.0, odmocnila se jen 16
+(9 + 16) ** 0.5    # 5.0</pre>`,
+    task:`Pravoúhlý trojúhelník má kratší strany <code>a</code> a <code>b</code>. Nejdelší strana je odmocnina z <code>a² + b²</code>. Načti <code>a</code> a <code>b</code> (každé na svém řádku, celá čísla) a vypiš délku na 2 desetinná místa, třeba <b>Přepona: 5.00</b>.`,
+    starter:`a = int(input())\nb = int(input())\n`,
+    stdin:'3\n4',
+    solution:`a = int(input())\nb = int(input())\nc = (a ** 2 + b ** 2) ** 0.5\nprint(f"Přepona: {c:.2f}")\n`,
+    tests:[{in:'3\n4',out:'Přepona: 5.00'},{in:'1\n1',out:'Přepona: 1.41'},{in:'5\n12',out:'Přepona: 13.00'}],
+    must:['\\*\\*|sqrt'],
+    hint:'c = (a ** 2 + b ** 2) ** 0.5 a vypiš přes f"{c:.2f}".'},
+  { id:'py4b2', title:'Hod kostkou – random',
+    theory:`<p>Náhodu umí hotový modul <code>random</code>. Na začátku programu ho načteš přes <code>import</code>:</p>
+<pre>import random
+hod = random.randint(1, 6)    # náhodné číslo 1 až 6</pre>
+<p>Obě krajní čísla se počítají. <code>randint(1, 6)</code> tedy může vrátit i 6. To je jinak než u <code>range(1, 6)</code>, kde je konec vynechaný.</p>
+<p>Jeden hod je pokaždé jiný. Když jich ale hodíš tisíc, padne skoro jistě každé číslo.</p>`,
+    task:`Hoď kostkou <b>1000krát</b> a hlídej nejmenší a největší hod. Vypiš:<pre>Nejmenší: 1
+Největší: 6</pre>`,
+    starter:`import random\n\nnejmensi = 100\nnejvetsi = 0\n\nprint(f"Nejmenší: {nejmensi}")\nprint(f"Největší: {nejvetsi}")\n`,
+    solution:`import random\n\nnejmensi = 100\nnejvetsi = 0\nfor i in range(1000):\n    hod = random.randint(1, 6)\n    if hod < nejmensi:\n        nejmensi = hod\n    if hod > nejvetsi:\n        nejvetsi = hod\n\nprint(f"Nejmenší: {nejmensi}")\nprint(f"Největší: {nejvetsi}")\n`,
+    tests:[{in:'',out:'Nejmenší: 1\nNejvětší: 6'}],
+    must:['randint\\(','for |while '],
+    hint:'for i in range(1000): hod = random.randint(1, 6). Pak dva if, které upraví nejmensi a nejvetsi.'},
+  { id:'py4b3', title:'Panna, nebo orel',
+    theory:`<p>Mince má dvě strany, stačí tedy <code>random.randint(0, 1)</code>:</p>
+<pre>if random.randint(0, 1) == 0:
+    print("panna")
+else:
+    print("orel")</pre>
+<p>Když chceš vědět, kolikrát co padlo, dej si před cyklus dvě <b>počítadla</b> s nulou a v každé větvi zvyš jedno z nich.</p>`,
+    task:`Načti počet hodů <code>n</code> a počítej zvlášť panny a orly. Vypiš <b>Hodů: N</b> (součet obou počítadel). Na další řádek vypiš <b>Padlo oboje</b>, nebo <b>Padla jen jedna strana</b>.`,
+    starter:`import random\n\nn = int(input())\npanny = 0\norli = 0\n`,
+    stdin:'500',
+    solution:`import random\n\nn = int(input())\npanny = 0\norli = 0\nfor i in range(n):\n    if random.randint(0, 1) == 0:\n        panny += 1\n    else:\n        orli += 1\nprint(f"Hodů: {panny + orli}")\nif panny > 0 and orli > 0:\n    print("Padlo oboje")\nelse:\n    print("Padla jen jedna strana")\n`,
+    tests:[{in:'500',out:'Hodů: 500\nPadlo oboje'},{in:'1',out:'Hodů: 1\nPadla jen jedna strana'}],
+    must:['randint\\(|choice\\('],
+    hint:'V cyklu zvyš panny nebo orli o 1. Nakonec podmínka panny > 0 and orli > 0.'},
+  { id:'py4b4', title:'PIN na tři pokusy',
+    theory:`<p><code>while</code> může hlídat dvě věci najednou. Spojíš je přes <code>and</code>:</p>
+<pre>while heslo != "tajne" and pokusy &lt; 5:
+    ...</pre>
+<p>Cyklus skončí ze dvou různých důvodů: heslo sedí, nebo došly pokusy. Po cyklu proto přes <code>if</code> zjisti, který z nich to byl.</p>`,
+    task:`Správný PIN je <b>1234</b> a máš nejvýš <b>3</b> pokusy (každý na svém řádku). Po každém špatném vypiš <b>Špatný PIN</b>. Nakonec vypiš <b>Vítej</b>, nebo <b>Karta zablokována</b>.`,
+    starter:`pin = ""\npokusy = 0\n`,
+    stdin:'1111\n1234',
+    solution:`pin = ""\npokusy = 0\nwhile pin != "1234" and pokusy < 3:\n    pin = input()\n    pokusy += 1\n    if pin != "1234":\n        print("Špatný PIN")\nif pin == "1234":\n    print("Vítej")\nelse:\n    print("Karta zablokována")\n`,
+    tests:[{in:'1111\n1234',out:'Špatný PIN\nVítej'},{in:'1234',out:'Vítej'},{in:'1\n2\n3\n1234',out:'Špatný PIN\nŠpatný PIN\nŠpatný PIN\nKarta zablokována'},{in:'1\n2\n1234',out:'Špatný PIN\nŠpatný PIN\nVítej'}],
+    must:['while |for '],
+    hint:'while pin != "1234" and pokusy < 3: načti pin, zvyš pokusy a při chybě vypiš Špatný PIN.'},
+  { id:'py4b5', title:'FizzBuzz',
+    theory:`<p>Slavná úloha, kterou dávají i na pohovorech. Procvičíš si zbytek po dělení:</p>
+<pre>12 % 3 == 0    # True, 12 je násobek tří</pre>
+<p>Na <b>pořadí podmínek</b> záleží. Python bere první větev, která platí, a zbytek přeskočí. Nejpřísnější podmínku proto dej první.</p>`,
+    task:`Načti <code>n</code>. Pro čísla 1 až <code>n</code> vypiš pod sebe: <b>FizzBuzz</b> pro násobky 3 i 5, <b>Fizz</b> pro násobky 3, <b>Buzz</b> pro násobky 5, jinak samotné číslo.`,
+    starter:`n = int(input())\n`,
+    stdin:'5',
+    solution:`n = int(input())\nfor i in range(1, n + 1):\n    if i % 3 == 0 and i % 5 == 0:\n        print("FizzBuzz")\n    elif i % 3 == 0:\n        print("Fizz")\n    elif i % 5 == 0:\n        print("Buzz")\n    else:\n        print(i)\n`,
+    tests:[{in:'5',out:'1\n2\nFizz\n4\nBuzz'},{in:'15',out:'1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz'}],
+    must:['%'],
+    hint:'Začni podmínkou i % 3 == 0 and i % 5 == 0. Pak elif pro 3, elif pro 5 a else.'},
+  { id:'py4b6', title:'Písnička o lahvích',
+    theory:`<p><code>range</code> umí třetí číslo, <b>krok</b>. Se záporným krokem jde dolů:</p>
+<pre>for i in range(3, 0, -1):
+    print(i)          # 3, 2, 1</pre>
+<p>Konec (tady 0) se nepočítá, stejně jako při cestě nahoru.</p>
+<p>Uvnitř f-stringu můžeš i počítat: <code>f"{i - 1}"</code>.</p>`,
+    task:`Načti <code>n</code> a vypiš písničku. Pro <code>2</code>:<pre>Lahví na zdi: 2
+Jedna spadla, zbývá: 1
+Lahví na zdi: 1
+Jedna spadla, zbývá: 0
+Konec písničky</pre>`,
+    starter:`n = int(input())\n`,
+    stdin:'2',
+    solution:`n = int(input())\nfor i in range(n, 0, -1):\n    print(f"Lahví na zdi: {i}")\n    print(f"Jedna spadla, zbývá: {i - 1}")\nprint("Konec písničky")\n`,
+    tests:[{in:'2',out:'Lahví na zdi: 2\nJedna spadla, zbývá: 1\nLahví na zdi: 1\nJedna spadla, zbývá: 0\nKonec písničky'},{in:'0',out:'Konec písničky'}],
+    must:['for |while '],
+    hint:'for i in range(n, 0, -1): a uvnitř dva print. Ve druhém použij {i - 1}.'},
+  { id:'py4p2', title:'Projekt: Jaké jsi zvíře?', project:true,
+    theory:`<p>🏁 <b>Projekt.</b> Osobnostní kvíz. Každá odpověď přidá body jednomu nebo více zvířatům a nakonec vyhraje to, které jich má nejvíc.</p>
+<p>Každé zvíře má svoje počítadlo. Největší hodnotu najde funkce <code>max</code>:</p>
+<pre>nejvic = max(sova, pes, kocka)
+if sova == nejvic:
+    ...</pre>
+<p>Začni první otázkou, vyzkoušej ji a teprve pak přidej další.</p>`,
+    task:`Hráč odpoví třemi čísly (každé na svém řádku). Otázky nevypisuj, jen počítej body:
+<ul><li><b>Kdy máš nejvíc energie?</b> 1 ráno: pes +1. 2 v noci: sova +1 a kočka +1.</li>
+<li><b>Co děláš ve volnu?</b> 1 čtu: sova +2. 2 sportuju: pes +2. 3 spím: kočka +2.</li>
+<li><b>Jak se učíš?</b> 1 sám: kočka +3. 2 s ostatními: pes +3. 3 z knih: sova +3.</li></ul>
+Vypiš body a výsledek. Při shodě má přednost sova, pak pes:<pre>sova 6, pes 0, kočka 1
+Jsi sova!</pre>`,
+    starter:`sova = 0\npes = 0\nkocka = 0\n\nodpoved = input()\n`,
+    stdin:'2\n1\n3',
+    solution:`sova = 0\npes = 0\nkocka = 0\n\nodpoved = input()\nif odpoved == "1":\n    pes += 1\nelif odpoved == "2":\n    sova += 1\n    kocka += 1\n\nodpoved = input()\nif odpoved == "1":\n    sova += 2\nelif odpoved == "2":\n    pes += 2\nelif odpoved == "3":\n    kocka += 2\n\nodpoved = input()\nif odpoved == "1":\n    kocka += 3\nelif odpoved == "2":\n    pes += 3\nelif odpoved == "3":\n    sova += 3\n\nprint(f"sova {sova}, pes {pes}, kočka {kocka}")\nnejvic = max(sova, pes, kocka)\nif sova == nejvic:\n    print("Jsi sova!")\nelif pes == nejvic:\n    print("Jsi pes!")\nelse:\n    print("Jsi kočka!")\n`,
+    tests:[{in:'2\n1\n3',out:'sova 6, pes 0, kočka 1\nJsi sova!'},{in:'1\n2\n2',out:'sova 0, pes 6, kočka 0\nJsi pes!'},{in:'2\n3\n1',out:'sova 1, pes 0, kočka 6\nJsi kočka!'},{in:'1\n1\n1',out:'sova 2, pes 1, kočka 3\nJsi kočka!'},{in:'1\n2\n3',out:'sova 3, pes 3, kočka 0\nJsi sova!'}],
+    must:['\\+=|\\+ ?\\d'],
+    hint:'Pro každou otázku jeden input() a řetěz if/elif. Na konci nejvic = max(sova, pes, kocka).'},
+  ]
+},
+{
   id:'py5', title:'Seznamy', icon:'📋', color:'#e599f7',
   desc:'list: indexy, append, procházení, sum/max/min, řazení.',
   lessons:[
@@ -581,6 +708,110 @@ podil, zbytek = deleni(17, 5)   # 3, 2</pre>`,
   ]
 },
 {
+  id:'py7b', title:'Seznamy a funkce v praxi', icon:'🧰', color:'#a9e34b',
+  desc:'Mazání a vkládání, náhodný výběr, kalkulačka, ceny akcií a objednávka.',
+  lessons:[
+  { id:'py7b1', title:'Mazání: remove a pop',
+    theory:`<p>Ze seznamu umíš mazat dvěma způsoby:</p>
+<pre>knihy = ["Hobit", "1984", "Duna"]
+knihy.remove("1984")    # smaže podle hodnoty
+knihy.pop(0)            # smaže podle indexu
+knihy.pop()             # bez čísla smaže poslední</pre>
+<p><code>pop</code> navíc smazanou věc <b>vrátí</b>, takže si ji můžeš uložit: <code>posledni = knihy.pop()</code>.</p>
+<p>Když věc v seznamu není, <code>remove</code> skončí chybou. Nejdřív se proto zeptej: <code>if "Duna" in knihy:</code></p>`,
+    task:`Na prvním řádku jsou knihy oddělené mezerou, na druhém kniha k vyřazení. Smaž ji, nebo vypiš <b>Nemáme</b>. Potom (když nějaká zbyla) odeber poslední knihu a vypiš <b>Půjčeno: X</b>. Nakonec vypiš, co zbylo, mezerou na jednom řádku, nebo <b>Prázdno</b>.`,
+    starter:`knihy = input().split()\nvyradit = input()\n`,
+    stdin:'Hobit 1984 Duna\n1984',
+    solution:`knihy = input().split()\nvyradit = input()\nif vyradit in knihy:\n    knihy.remove(vyradit)\nelse:\n    print("Nemáme")\nif knihy:\n    pujcena = knihy.pop()\n    print(f"Půjčeno: {pujcena}")\nif knihy:\n    print(*knihy)\nelse:\n    print("Prázdno")\n`,
+    tests:[{in:'Hobit 1984 Duna\n1984',out:'Půjčeno: Duna\nHobit'},{in:'A B C\nX',out:'Nemáme\nPůjčeno: C\nA B'},{in:'A\nA',out:'Prázdno'},{in:'A\nB',out:'Nemáme\nPůjčeno: A\nPrázdno'}],
+    must:['\\.remove\\(','\\.pop\\('],
+    hint:'if vyradit in knihy: knihy.remove(vyradit). Prázdný seznam poznáš přes if knihy:'},
+  { id:'py7b2', title:'Vkládání a změna: insert',
+    theory:`<p><code>append</code> přidává vždycky na konec. <code>insert</code> vloží věc na místo, které určíš:</p>
+<pre>fronta = ["Eva", "Tom"]
+fronta.insert(0, "Ada")     # ['Ada', 'Eva', 'Tom']
+fronta.index("Tom")         # 2, na kterém místě je
+fronta[1] = "Iva"           # přepíše prvek na indexu 1</pre>
+<p>Ostatní prvky se při <code>insert</code> samy posunou o jedno místo dál.</p>`,
+    task:`Napiš frontu u doktora. Na prvním řádku je počet příkazů, pak příkazy:
+<ul><li><code>prijde X</code>: postaví se na konec,</li>
+<li><code>akutni X</code>: jde na začátek,</li>
+<li><code>dalsi</code>: vypíše <b>Na řadě: X</b> a X odejde. Když nikdo nečeká, vypíše <b>Nikdo nečeká</b>.</li></ul>`,
+    starter:`n = int(input())\nfronta = []\nfor i in range(n):\n    casti = input().split()\n`,
+    stdin:'5\nprijde Eva\nprijde Tom\nakutni Ada\ndalsi\ndalsi',
+    solution:`n = int(input())\nfronta = []\nfor i in range(n):\n    casti = input().split()\n    if casti[0] == "prijde":\n        fronta.append(casti[1])\n    elif casti[0] == "akutni":\n        fronta.insert(0, casti[1])\n    elif casti[0] == "dalsi":\n        if fronta:\n            print(f"Na řadě: {fronta.pop(0)}")\n        else:\n            print("Nikdo nečeká")\n`,
+    tests:[{in:'5\nprijde Eva\nprijde Tom\nakutni Ada\ndalsi\ndalsi',out:'Na řadě: Ada\nNa řadě: Eva'},{in:'3\ndalsi\nakutni X\ndalsi',out:'Nikdo nečeká\nNa řadě: X'}],
+    must:['\\.insert\\(\\s*0'],
+    hint:'Na začátek vkládá fronta.insert(0, casti[1]). Prvního odebere fronta.pop(0).'},
+  { id:'py7b3', title:'Výherní automat – choice a choices',
+    theory:`<p>Modul <code>random</code> umí vybrat i ze seznamu:</p>
+<pre>import random
+ovoce = ["🍒", "🍇", "🍉"]
+random.choice(ovoce)          # jedna náhodná věc
+random.choices(ovoce, k=3)    # seznam tří věcí, můžou se opakovat</pre>
+<p>Náhodu si oddělíme od pravidel hry. Funkce <code>vyhra(valce)</code> dostane tři symboly a jen rozhodne. Díky tomu ji můžeš vyzkoušet i bez náhody.</p>`,
+    task:`Napiš <code>vyhra(valce)</code>: tři stejné symboly vrátí <b>Jackpot</b>, dva stejné <b>Malá výhra</b>, jinak <b>Nic</b>. Načti tři symboly na jednom řádku a vypiš výsledek. Pak jednou opravdu zatoč přes <code>random.choices</code> a vypiš <b>Točím: 3</b>, kde číslo je délka seznamu, který jsi dostal.`,
+    starter:`import random\n\nsymboly = ["7", "A", "B", "C"]\n\ndef vyhra(valce):\n    return "Nic"\n\nvalce = input().split()\nprint(vyhra(valce))\n`,
+    stdin:'7 7 7',
+    solution:`import random\n\nsymboly = ["7", "A", "B", "C"]\n\ndef vyhra(valce):\n    a, b, c = valce\n    if a == b and b == c:\n        return "Jackpot"\n    if a == b or b == c or a == c:\n        return "Malá výhra"\n    return "Nic"\n\nvalce = input().split()\nprint(vyhra(valce))\n\nzatoceno = random.choices(symboly, k=3)\nprint(f"Točím: {len(zatoceno)}")\n`,
+    tests:[{in:'7 7 7',out:'Jackpot\nTočím: 3'},{in:'A B A',out:'Malá výhra\nTočím: 3'},{in:'A B C',out:'Nic\nTočím: 3'},{in:'C B B',out:'Malá výhra\nTočím: 3'}],
+    must:['choices\\(','def vyhra\\('],
+    hint:'Rozbal a, b, c = valce a porovnej je. Pak zatoceno = random.choices(symboly, k=3).'},
+  { id:'py7b4', title:'Kalkulačka z funkcí',
+    theory:`<p>Funkce můžeš skládat jako kostky. Každá umí jednu věc a hlavní program si jen vybírá:</p>
+<pre>def secti(a, b):
+    return a + b
+
+def nasob(a, b):
+    return a * b
+
+print(secti(2, nasob(3, 4)))    # 14</pre>
+<p>Nejdřív se spočítá vnitřní <code>nasob(3, 4)</code> a výsledek 12 jde do <code>secti</code>.</p>`,
+    task:`Napiš funkce <code>secti</code>, <code>odecti</code>, <code>nasob</code>, <code>vydel</code> a <code>umocni</code>. Na vstupu je počet příkladů a pak příklady s mezerami, třeba <code>2 ** 5</code>. Znaky: <code>+ - * / **</code>. Při dělení nulou vypiš <b>Nulou nejde</b>. Čísla jsou celá.`,
+    starter:`def secti(a, b):\n    return a + b\n\nn = int(input())\nfor i in range(n):\n    a, znak, b = input().split()\n    a = int(a)\n    b = int(b)\n`,
+    stdin:'3\n6 * 7\n2 ** 5\n1 / 0',
+    solution:`def secti(a, b):\n    return a + b\n\ndef odecti(a, b):\n    return a - b\n\ndef nasob(a, b):\n    return a * b\n\ndef vydel(a, b):\n    if b == 0:\n        return "Nulou nejde"\n    return a / b\n\ndef umocni(a, b):\n    return a ** b\n\nn = int(input())\nfor i in range(n):\n    a, znak, b = input().split()\n    a = int(a)\n    b = int(b)\n    if znak == "+":\n        print(secti(a, b))\n    elif znak == "-":\n        print(odecti(a, b))\n    elif znak == "*":\n        print(nasob(a, b))\n    elif znak == "/":\n        print(vydel(a, b))\n    elif znak == "**":\n        print(umocni(a, b))\n`,
+    tests:[{in:'3\n6 * 7\n2 ** 5\n1 / 0',out:'42\n32\nNulou nejde'},{in:'3\n9 / 2\n3 - 10\n4 + 4',out:'4.5\n-7\n8'}],
+    must:['def nasob\\(','def vydel\\(','def umocni\\('],
+    hint:'Každá funkce má jeden return. V cyklu pak if/elif podle znaku vybere správnou.'},
+  { id:'py7b5', title:'Ceny akcií: funkce volá funkci',
+    theory:`<p>Funkce může zavolat jinou tvoji funkci. Složitější úkol tak postavíš z jednoduchých kousků.</p>
+<p>Lidé počítají dny od 1, seznam od 0. Převod napiš <b>jednou</b> do malé funkce a dál na něj nemusíš myslet:</p>
+<pre>def cena_dne(den):
+    return ceny[den - 1]
+
+print(cena_dne(1))    # první den</pre>`,
+    task:`Na prvním řádku jsou ceny akcie po dnech, na druhém dny <code>od</code> a <code>do</code> (včetně obou). Napiš <code>cena_dne(den)</code>, <code>nejvyssi(od, do)</code> a <code>nejnizsi(od, do)</code>. Vypiš třeba:<pre>První den: 34.5
+Nejvyšší: 44.0
+Nejnižší: 33.9</pre>První den znamená den <code>od</code>.`,
+    starter:`ceny = [float(x) for x in input().split()]\nod, do = [int(x) for x in input().split()]\n\ndef cena_dne(den):\n    return ceny[den - 1]\n`,
+    stdin:'34.5 36.0 33.9 44.0 50.5\n1 4',
+    solution:`ceny = [float(x) for x in input().split()]\nod, do = [int(x) for x in input().split()]\n\ndef cena_dne(den):\n    return ceny[den - 1]\n\ndef nejvyssi(od, do):\n    nej = cena_dne(od)\n    for den in range(od, do + 1):\n        nej = max(nej, cena_dne(den))\n    return nej\n\ndef nejnizsi(od, do):\n    nej = cena_dne(od)\n    for den in range(od, do + 1):\n        nej = min(nej, cena_dne(den))\n    return nej\n\nprint(f"První den: {cena_dne(od)}")\nprint(f"Nejvyšší: {nejvyssi(od, do)}")\nprint(f"Nejnižší: {nejnizsi(od, do)}")\n`,
+    tests:[{in:'34.5 36.0 33.9 44.0 50.5\n1 4',out:'První den: 34.5\nNejvyšší: 44.0\nNejnižší: 33.9'},{in:'10 20 5 8\n2 2',out:'První den: 20.0\nNejvyšší: 20.0\nNejnižší: 20.0'},{in:'10 20 5 8\n3 4',out:'První den: 5.0\nNejvyšší: 8.0\nNejnižší: 5.0'}],
+    must:['def nejvyssi\\(','def nejnizsi\\('],
+    hint:'V nejvyssi začni s nej = cena_dne(od), projdi range(od, do + 1) a používej max(nej, cena_dne(den)).'},
+  { id:'py7p1', title:'Projekt: Bistro', project:true,
+    theory:`<p>🏁 <b>Projekt.</b> Objednávka v bistru. Rozděl ji na tři funkce:</p>
+<ul><li><code>menu()</code> vypíše nabídku,</li>
+<li><code>polozka(cislo)</code> vrátí jméno a cenu,</li>
+<li>hlavní program čte objednávku a sčítá.</li></ul>
+<p>Funkce může vrátit dvě hodnoty najednou: <code>return "Polévka", 45</code>. Rozbalíš je do <code>jmeno, cena = polozka(1)</code>.</p>`,
+    task:`Nabídka: 1 Polévka 45, 2 Burger 129, 3 Limonáda 39. Na vstupu jsou čísla položek na jednom řádku. Neznámé číslo přeskoč a vypiš <b>Nemáme: 9</b>. Pro <code>2 3 9</code>:<pre>1. Polévka 45 Kč
+2. Burger 129 Kč
+3. Limonáda 39 Kč
++ Burger
++ Limonáda
+Nemáme: 9
+Celkem: 168 Kč</pre>Nad 200 Kč včetně je sleva 10 %. Pak před <b>Celkem</b> vypiš <b>Sleva 10 %</b> a cenu zaokrouhli přes <code>round()</code>.`,
+    starter:`def menu():\n    print("1. Polévka 45 Kč")\n\ndef polozka(cislo):\n    return None, 0\n\nmenu()\nobjednavka = input().split()\n`,
+    stdin:'2 3 9',
+    solution:`def menu():\n    print("1. Polévka 45 Kč")\n    print("2. Burger 129 Kč")\n    print("3. Limonáda 39 Kč")\n\ndef polozka(cislo):\n    if cislo == "1":\n        return "Polévka", 45\n    if cislo == "2":\n        return "Burger", 129\n    if cislo == "3":\n        return "Limonáda", 39\n    return None, 0\n\nmenu()\nobjednavka = input().split()\ncelkem = 0\nfor cislo in objednavka:\n    jmeno, cena = polozka(cislo)\n    if jmeno is None:\n        print(f"Nemáme: {cislo}")\n    else:\n        print(f"+ {jmeno}")\n        celkem += cena\nif celkem >= 200:\n    print("Sleva 10 %")\n    celkem = round(celkem * 0.9)\nprint(f"Celkem: {celkem} Kč")\n`,
+    tests:[{in:'2 3 9',out:'1. Polévka 45 Kč\n2. Burger 129 Kč\n3. Limonáda 39 Kč\n+ Burger\n+ Limonáda\nNemáme: 9\nCelkem: 168 Kč'},{in:'2 2 3',out:'1. Polévka 45 Kč\n2. Burger 129 Kč\n3. Limonáda 39 Kč\n+ Burger\n+ Burger\n+ Limonáda\nSleva 10 %\nCelkem: 267 Kč'},{in:'7',out:'1. Polévka 45 Kč\n2. Burger 129 Kč\n3. Limonáda 39 Kč\nNemáme: 7\nCelkem: 0 Kč'}],
+    must:['def menu\\(','def polozka\\('],
+    hint:'polozka vrací dvojici. Pro neznámé číslo vrať None, 0 a v cyklu se zeptej if jmeno is None.'},
+  ]
+},
+{
   id:'py8', title:'Slovníky a množiny', icon:'📚', color:'#748ffc',
   desc:'dict, počítání, set a tuple. Na konci projekt Sklad.',
   lessons:[
@@ -667,6 +898,87 @@ body = [(0, 1), (2, 2)]</pre>`,
       {in:'2\nodeber sýr 1\nstav',out:'Nedostatek: sýr\nSklad je prázdný'}],
     must:['get\\(|\\bin\\s+sklad','sorted\\('],
     hint:'Podle casti[0] rozhodni, co dělat. Na nulu zkontroluj po odebrání a smaž přes del sklad[vec].'},
+  ]
+},
+{
+  id:'py8b', title:'Data uvnitř dat', icon:'🗃️', color:'#74c0fc',
+  desc:'Klíče a hodnoty, vnořené slovníky, rozdíl množin a statistiky hráčů.',
+  lessons:[
+  { id:'py8b1', title:'Katalog: keys, values, items',
+    theory:`<p>Slovník si můžeš prohlédnout ze tří stran:</p>
+<pre>obraz = {"autor": "Mucha", "rok": 1896}
+obraz.keys()      # jen klíče: autor, rok
+obraz.values()    # jen hodnoty: Mucha, 1896
+obraz.items()     # dvojice klíč a hodnota</pre>
+<p>Všechny tři jde projít cyklem. Když je chceš jako seznam, obal je: <code>list(obraz.keys())</code>.</p>
+<p>Test <code>"rok" in obraz</code> se ptá na <b>klíč</b>. Na hodnotu se zeptáš přes <code>"Mucha" in obraz.values()</code>.</p>`,
+    task:`Na vstupu je počet údajů a pak řádky <code>klíč hodnota</code>. Na posledním řádku je hledané slovo. Vypiš:<pre>Klíče: autor, rok
+Hodnoty: Mucha, 1896
+Mucha je hodnota</pre>Poslední řádek je <b>X je klíč</b>, <b>X je hodnota</b>, nebo <b>X nemáme</b>.`,
+    starter:`n = int(input())\nobraz = {}\nfor i in range(n):\n    klic, hodnota = input().split()\n    obraz[klic] = hodnota\nhledam = input()\n`,
+    stdin:'2\nautor Mucha\nrok 1896\nMucha',
+    solution:`n = int(input())\nobraz = {}\nfor i in range(n):\n    klic, hodnota = input().split()\n    obraz[klic] = hodnota\nhledam = input()\nprint("Klíče:", ", ".join(obraz.keys()))\nprint("Hodnoty:", ", ".join(obraz.values()))\nif hledam in obraz:\n    print(f"{hledam} je klíč")\nelif hledam in obraz.values():\n    print(f"{hledam} je hodnota")\nelse:\n    print(f"{hledam} nemáme")\n`,
+    tests:[{in:'2\nautor Mucha\nrok 1896\nMucha',out:'Klíče: autor, rok\nHodnoty: Mucha, 1896\nMucha je hodnota'},{in:'1\nrok 2000\nrok',out:'Klíče: rok\nHodnoty: 2000\nrok je klíč'},{in:'1\nrok 2000\nbarva',out:'Klíče: rok\nHodnoty: 2000\nbarva nemáme'}],
+    must:['values\\(\\)'],
+    hint:'", ".join(obraz.keys()) spojí klíče čárkou. Pak if hledam in obraz a elif hledam in obraz.values().'},
+  { id:'py8b2', title:'Slovník ve slovníku',
+    theory:`<p>Hodnotou ve slovníku může být cokoliv, i další slovník nebo seznam:</p>
+<pre>mesta = {
+    "Praha": {"stat": "Česko", "pamatky": ["Hrad", "Orloj"]},
+    "Vídeň": {"stat": "Rakousko", "pamatky": ["Prater"]},
+}
+mesta["Praha"]["stat"]          # Česko
+mesta["Praha"]["pamatky"][0]    # Hrad</pre>
+<p>Čti to zleva doprava jako cestu: vezmi Prahu, v ní památky a z nich první.</p>
+<p>Stejně jsou poskládaná data z internetu, takže se ti to bude hodit často.</p>`,
+    task:`Slovník <code>mesta</code> je připravený. Načti jméno města a vypiš:<pre>Praha (Česko)
+Památek: 2
+První: Hrad</pre>Neznámé město: <b>Neznám</b>. Brno nemá žádnou památku, u něj řádek <b>První</b> vynech.`,
+    starter:`mesta = {\n    "Praha": {"stat": "Česko", "pamatky": ["Hrad", "Orloj"]},\n    "Vídeň": {"stat": "Rakousko", "pamatky": ["Prater"]},\n    "Brno": {"stat": "Česko", "pamatky": []},\n}\njmeno = input()\n`,
+    stdin:'Praha',
+    solution:`mesta = {\n    "Praha": {"stat": "Česko", "pamatky": ["Hrad", "Orloj"]},\n    "Vídeň": {"stat": "Rakousko", "pamatky": ["Prater"]},\n    "Brno": {"stat": "Česko", "pamatky": []},\n}\njmeno = input()\nif jmeno in mesta:\n    mesto = mesta[jmeno]\n    print(f"{jmeno} ({mesto['stat']})")\n    pamatky = mesto["pamatky"]\n    print(f"Památek: {len(pamatky)}")\n    if pamatky:\n        print(f"První: {pamatky[0]}")\nelse:\n    print("Neznám")\n`,
+    tests:[{in:'Praha',out:'Praha (Česko)\nPamátek: 2\nPrvní: Hrad'},{in:'Vídeň',out:'Vídeň (Rakousko)\nPamátek: 1\nPrvní: Prater'},{in:'Brno',out:'Brno (Česko)\nPamátek: 0'},{in:'Londýn',out:'Neznám'}],
+    must:['pamatky'],
+    hint:'Ulož si mesto = mesta[jmeno]. Pak mesto["stat"] a mesto["pamatky"].'},
+  { id:'py8b3', title:'Množiny: sjednocení a rozdíl',
+    theory:`<p>Průnik <code>&amp;</code> (co mají společné) už znáš. Množiny umí i tohle:</p>
+<pre>moje = {"jablko", "banán"}
+tvoje = {"banán", "kiwi"}
+moje | tvoje     # sjednocení: všechno dohromady
+moje - tvoje     # rozdíl: co mám jen já
+{"kiwi"} &lt;= tvoje   # True, všechno z levé je i v pravé</pre>
+<p>U rozdílu záleží na pořadí. <code>moje - tvoje</code> je něco jiného než <code>tvoje - moje</code>.</p>`,
+    task:`Na prvním řádku je recept, na druhém věci v lednici. Vypiš seřazené podle abecedy a oddělené mezerou:<pre>Koupit: mouka
+Navíc: sýr
+Všechno: mléko mouka sýr vejce</pre>Prázdný výsledek vypiš jako pomlčku <b>-</b>. Když nic nechybí, přidej řádek <b>Můžeš vařit!</b>`,
+    starter:`recept = set(input().split())\nlednice = set(input().split())\n`,
+    stdin:'mléko mouka vejce\nmléko vejce sýr',
+    solution:`recept = set(input().split())\nlednice = set(input().split())\n\ndef text(mnozina):\n    if not mnozina:\n        return "-"\n    return " ".join(sorted(mnozina))\n\nprint("Koupit:", text(recept - lednice))\nprint("Navíc:", text(lednice - recept))\nprint("Všechno:", text(recept | lednice))\nif recept <= lednice:\n    print("Můžeš vařit!")\n`,
+    tests:[{in:'mléko mouka vejce\nmléko vejce sýr',out:'Koupit: mouka\nNavíc: sýr\nVšechno: mléko mouka sýr vejce'},{in:'a b\na b',out:'Koupit: -\nNavíc: -\nVšechno: a b\nMůžeš vařit!'},{in:'a\na b c',out:'Koupit: -\nNavíc: b c\nVšechno: a b c\nMůžeš vařit!'}],
+    must:['\\s-\\s|difference','\\||union'],
+    hint:'Koupit je recept - lednice, navíc je lednice - recept, všechno je recept | lednice. Na výpis si napiš malou funkci.'},
+  { id:'py8p2', title:'Projekt: Statistiky po zápase', project:true,
+    theory:`<p>🏁 <b>Projekt.</b> Zpracuješ výsledky hráčů. Každý hráč je slovník a všichni jsou v jednom seznamu:</p>
+<pre>hraci = [
+    {"jmeno": "Tom", "goly": 3},
+    {"jmeno": "Eva", "goly": 1},
+]
+hraci[0]["goly"] += 1       # Tom má 4
+for h in hraci:
+    print(h["jmeno"])</pre>
+<p>Tahle podoba, seznam slovníků, je v Pythonu nejběžnější způsob, jak držet tabulku.</p>`,
+    task:`Na vstupu je počet hráčů a řádky <code>jméno post góly</code>. Pak je jeden řádek <code>jméno N</code>: oprava, hráči přidej N gólů. Vypiš:<pre>Hráči: Tom, Eva, Jan
+Celkem gólů: 9
+Průměr: 3.0
+Nejlepší: Tom (5)
+utok: Tom, Jan
+obrana: Eva</pre>Průměr na 1 desetinné místo. Při shodě je nejlepší ten dřívější. Posty vypiš v pořadí, v jakém se poprvé objevily.`,
+    starter:`n = int(input())\nhraci = []\nfor i in range(n):\n    jmeno, post, goly = input().split()\n    hraci.append({"jmeno": jmeno, "post": post, "goly": int(goly)})\n`,
+    stdin:'3\nTom utok 3\nEva obrana 1\nJan utok 3\nTom 2',
+    solution:`n = int(input())\nhraci = []\nfor i in range(n):\n    jmeno, post, goly = input().split()\n    hraci.append({"jmeno": jmeno, "post": post, "goly": int(goly)})\n\nkdo, kolik = input().split()\nfor h in hraci:\n    if h["jmeno"] == kdo:\n        h["goly"] += int(kolik)\n\njmena = []\ncelkem = 0\nnejlepsi = hraci[0]\nposty = {}\nfor h in hraci:\n    jmena.append(h["jmeno"])\n    celkem += h["goly"]\n    if h["goly"] > nejlepsi["goly"]:\n        nejlepsi = h\n    if h["post"] not in posty:\n        posty[h["post"]] = []\n    posty[h["post"]].append(h["jmeno"])\n\nprint("Hráči:", ", ".join(jmena))\nprint("Celkem gólů:", celkem)\nprint(f"Průměr: {celkem / n:.1f}")\nprint(f"Nejlepší: {nejlepsi['jmeno']} ({nejlepsi['goly']})")\nfor post, lide in posty.items():\n    print(f"{post}: {', '.join(lide)}")\n`,
+    tests:[{in:'3\nTom utok 3\nEva obrana 1\nJan utok 3\nTom 2',out:'Hráči: Tom, Eva, Jan\nCelkem gólů: 9\nPrůměr: 3.0\nNejlepší: Tom (5)\nutok: Tom, Jan\nobrana: Eva'},{in:'2\nA brana 0\nB utok 2\nA 2',out:'Hráči: A, B\nCelkem gólů: 4\nPrůměr: 2.0\nNejlepší: A (2)\nbrana: A\nutok: B'}],
+    must:['\\["goly"\\]|\\[\'goly\'\\]'],
+    hint:'Posty sbírej do slovníku, kde klíč je post a hodnota seznam jmen. Když post ještě není, založ prázdný seznam.'},
   ]
 },
 {
@@ -759,6 +1071,81 @@ except FileNotFoundError:
     tests:[{in:'data.txt',out:'ahoj ze souboru'},{in:'neni.txt',out:'Soubor nenalezen'}],
     must:['FileNotFoundError'],
     hint:'open(jmeno) dej do try:, pod to except FileNotFoundError:.'},
+  ]
+},
+{
+  id:'py9b', title:'Tabulky v souborech', icon:'📊', color:'#63e6be',
+  desc:'Úprava souboru na místě a formát CSV, který otevře i Excel.',
+  lessons:[
+  { id:'py9b1', title:'Úprava souboru: r+ a seek',
+    theory:`<p>Režim <code>"r+"</code> otevře soubor na čtení <b>i</b> zápis a nic nesmaže.</p>
+<p>Python si v souboru pamatuje místo, kde právě je. Po přečtení stojí na konci. Na začátek ho vrátíš přes <code>seek(0)</code>:</p>
+<pre>with open("zprava.txt", "r+") as f:
+    text = f.read()      # teď jsme na konci
+    f.seek(0)            # zpátky na začátek
+    f.write("Nové")
+    f.truncate()         # uřízne starý zbytek</pre>
+<p>Bez <code>truncate()</code> by za krátkým novým textem zůstal konec toho starého.</p>`,
+    task:`Program uloží zprávu do <code>zprava.txt</code>. Otevři soubor v režimu <code>"r+"</code>, přečti ji a přepiš textem <b>Zpráva smazána</b>. Pak soubor znovu přečti a vypiš:<pre>Původně: Ahoj, tohle je tajné!
+V souboru: Zpráva smazána</pre>`,
+    starter:`with open("zprava.txt", "w") as f:\n    f.write(input())\n\n# otevři soubor v režimu r+ a zprávu přepiš\n`,
+    stdin:'Ahoj, tohle je tajné!',
+    solution:`with open("zprava.txt", "w") as f:\n    f.write(input())\n\nwith open("zprava.txt", "r+") as f:\n    puvodni = f.read()\n    f.seek(0)\n    f.write("Zpráva smazána")\n    f.truncate()\n\nwith open("zprava.txt") as f:\n    nova = f.read()\nprint(f"Původně: {puvodni}")\nprint(f"V souboru: {nova}")\n`,
+    tests:[{in:'Ahoj, tohle je tajné!',out:'Původně: Ahoj, tohle je tajné!\nV souboru: Zpráva smazána'},{in:'Hi',out:'Původně: Hi\nV souboru: Zpráva smazána'}],
+    must:['r\\+','seek\\('],
+    hint:'Pořadí je read, seek(0), write, truncate(). Nakonec soubor otevři znovu na čtení.'},
+  { id:'py9b2', title:'Čtení CSV',
+    theory:`<p><b>CSV</b> je tabulka uložená jako text. Každý řádek je řádek tabulky a sloupce dělí čárka. Umí ho i Excel.</p>
+<pre>nazev,autor,prodano
+Hobit,Tolkien,100
+Duna,Herbert,20</pre>
+<p>Přečte ho modul <code>csv</code>. Každý řádek dostaneš jako seznam textů:</p>
+<pre>import csv
+with open("knihy.csv", newline="") as f:
+    cteni = csv.reader(f)
+    next(cteni)              # přeskočí hlavičku
+    for radek in cteni:
+        print(radek[0], float(radek[2]))</pre>
+<p>Hodnoty jsou vždycky text. Na počítání je převeď přes <code>int</code> nebo <code>float</code>.</p>`,
+    task:`Program ze vstupu vytvoří <code>knihy.csv</code>. Přečti ho přes <code>csv.reader</code>, přeskoč hlavičku a najdi nejprodávanější knihu. Vypiš:<pre>Knih: 2
+Bestseller: Hobit (Tolkien), 100 mil.</pre>Prodeje jsou celá čísla. Při shodě vyhrává první.`,
+    starter:`import csv\n\nn = int(input())\nwith open("knihy.csv", "w") as f:\n    f.write("nazev,autor,prodano\\n")\n    for i in range(n):\n        f.write(input() + "\\n")\n\n# teď soubor přečti přes csv.reader\n`,
+    stdin:'2\nHobit,Tolkien,100\nDuna,Herbert,20',
+    solution:`import csv\n\nn = int(input())\nwith open("knihy.csv", "w") as f:\n    f.write("nazev,autor,prodano\\n")\n    for i in range(n):\n        f.write(input() + "\\n")\n\npocet = 0\nnejlepsi = None\nwith open("knihy.csv", newline="") as f:\n    cteni = csv.reader(f)\n    next(cteni)\n    for radek in cteni:\n        pocet += 1\n        if nejlepsi is None or int(radek[2]) > int(nejlepsi[2]):\n            nejlepsi = radek\nprint(f"Knih: {pocet}")\nprint(f"Bestseller: {nejlepsi[0]} ({nejlepsi[1]}), {nejlepsi[2]} mil.")\n`,
+    tests:[{in:'2\nHobit,Tolkien,100\nDuna,Herbert,20',out:'Knih: 2\nBestseller: Hobit (Tolkien), 100 mil.'},{in:'3\nA,X,9\n"B, díl druhý",Y,30\nC,Z,30',out:'Knih: 3\nBestseller: B, díl druhý (Y), 30 mil.'}],
+    must:['csv\\.reader\\('],
+    hint:'Po next(cteni) projdi řádky a drž si nejlepsi. Porovnávej int(radek[2]), jinak by se porovnávaly texty.'},
+  { id:'py9b3', title:'Zápis CSV',
+    theory:`<p>Tabulku zapíšeš přes <code>csv.writer</code>. Jeden řádek je jeden seznam:</p>
+<pre>with open("baleni.csv", "w", newline="") as f:
+    zapis = csv.writer(f)
+    zapis.writerow(["vec", "kusu"])            # jeden řádek
+    zapis.writerows([["hrnek", 2], ["bota", 2]])   # víc řádků</pre>
+<p><code>newline=""</code> patří k CSV vždycky. Bez něj by se ve Windows objevily prázdné řádky navíc.</p>
+<p>Modul sám ohlídá i věci s čárkou uvnitř a dá je do uvozovek.</p>`,
+    task:`Seznam na balení: na vstupu je počet věcí a pak řádky <code>věc;kusů</code>. Zapiš je přes <code>csv.writer</code> do <code>baleni.csv</code> s hlavičkou <code>vec,kusu</code>. Pak vypiš obsah souboru a na konec <b>Celkem kusů: N</b>.`,
+    starter:`import csv\n\nn = int(input())\nveci = []\nfor i in range(n):\n    vec, kusu = input().split(";")\n    veci.append([vec, int(kusu)])\n`,
+    stdin:'2\nhrnek;2\nponožky;6',
+    solution:`import csv\n\nn = int(input())\nveci = []\nfor i in range(n):\n    vec, kusu = input().split(";")\n    veci.append([vec, int(kusu)])\n\nwith open("baleni.csv", "w", newline="") as f:\n    zapis = csv.writer(f)\n    zapis.writerow(["vec", "kusu"])\n    zapis.writerows(veci)\n\nwith open("baleni.csv") as f:\n    for radek in f:\n        print(radek.strip())\n\ncelkem = 0\nfor vec, kusu in veci:\n    celkem += kusu\nprint(f"Celkem kusů: {celkem}")\n`,
+    tests:[{in:'2\nhrnek;2\nponožky;6',out:'vec,kusu\nhrnek,2\nponožky,6\nCelkem kusů: 8'},{in:'1\nlžíce, vidlička;4',out:'vec,kusu\n"lžíce, vidlička",4\nCelkem kusů: 4'}],
+    must:['csv\\.writer\\(','writerow'],
+    hint:'Nejdřív writerow(["vec", "kusu"]), pak writerows(veci). Obsah vypiš řádek po řádku s radek.strip().'},
+  { id:'py9p1', title:'Projekt: Kniha výdajů', project:true,
+    theory:`<p>🏁 <b>Projekt.</b> Malá evidence výdajů, která přežije vypnutí programu, protože je v CSV.</p>
+<p>Spojíš tu všechno z minulých dvou světů: soubory, CSV, chyby i slovník na součty.</p>
+<p>Na připisování do CSV použij režim <code>"a"</code>. Když soubor ještě není, <code>open</code> na čtení vyvolá <code>FileNotFoundError</code>.</p>`,
+    task:`Na vstupu je počet příkazů a pak příkazy:
+<ul><li><code>pridej kategorie castka</code>: připíše řádek do <code>vydaje.csv</code>. Když částka není celé číslo, vypíše <b>Špatná částka: X</b>.</li>
+<li><code>prehled</code>: přečte soubor a vypíše součty podle kategorií, seřazené podle jména, a řádek <b>Celkem: N Kč</b>. Když soubor neexistuje, vypíše <b>Zatím nic</b>.</li></ul>
+Ukázka přehledu:<pre>doprava: 40 Kč
+jídlo: 200 Kč
+Celkem: 240 Kč</pre>`,
+    starter:`import csv\n\nn = int(input())\nfor i in range(n):\n    casti = input().split()\n`,
+    stdin:'6\nprehled\npridej jídlo 120\npridej doprava 40\npridej jídlo 80\npridej hry moc\nprehled',
+    solution:`import csv\n\ndef pridej(kategorie, castka):\n    try:\n        kolik = int(castka)\n    except ValueError:\n        print(f"Špatná částka: {castka}")\n        return\n    with open("vydaje.csv", "a", newline="") as f:\n        csv.writer(f).writerow([kategorie, kolik])\n\ndef prehled():\n    soucty = {}\n    try:\n        with open("vydaje.csv", newline="") as f:\n            for kategorie, castka in csv.reader(f):\n                soucty[kategorie] = soucty.get(kategorie, 0) + int(castka)\n    except FileNotFoundError:\n        print("Zatím nic")\n        return\n    for kategorie in sorted(soucty):\n        print(f"{kategorie}: {soucty[kategorie]} Kč")\n    print(f"Celkem: {sum(soucty.values())} Kč")\n\nn = int(input())\nfor i in range(n):\n    casti = input().split()\n    if casti[0] == "pridej":\n        pridej(casti[1], casti[2])\n    else:\n        prehled()\n`,
+    tests:[{in:'6\nprehled\npridej jídlo 120\npridej doprava 40\npridej jídlo 80\npridej hry moc\nprehled',out:'Zatím nic\nŠpatná částka: moc\ndoprava: 40 Kč\njídlo: 200 Kč\nCelkem: 240 Kč'},{in:'2\npridej hry 5\nprehled',out:'hry: 5 Kč\nCelkem: 5 Kč'}],
+    must:['csv\\.','except'],
+    hint:'Udělej dvě funkce, pridej a prehled. V prehled sčítej do slovníku přes soucty.get(kategorie, 0).'},
   ]
 },
 {
@@ -958,10 +1345,285 @@ Nejdelší: kočička</pre>Při shodě v počtu vyhraje slovo dřív v abecedě.
     must:['def ','get\\(|Counter','sorted\\(|max\\('],
     hint:'Rozděl to na funkce: jedna vytáhne slova, druhá spočítá nejčastější. Nejčastější: sorted(pocty.items(), key=lambda p: (-p[1], p[0]))[0].'},
   ]
+},
+{
+  id:'py12', title:'Funkcionální programování', icon:'🧩', color:'#66d9e8',
+  desc:'Čisté funkce, funkce jako hodnoty, map, filter a reduce.',
+  lessons:[
+  { id:'py12l1', title:'Čistá funkce',
+    theory:`<p><b>Čistá funkce</b> dodržuje dvě pravidla:</p>
+<ol><li>pro stejný vstup vrátí vždycky stejný výsledek,</li>
+<li>nic kolem sebe nezmění a nic nevypíše.</li></ol>
+<pre>def pridej_spatne(seznam, x):
+    seznam.append(x)         # změní seznam volajícího
+    return seznam
+
+def pridej_dobre(seznam, x):
+    return seznam + [x]      # vytvoří nový</pre>
+<p>S čistými funkcemi se líp hledají chyby. Stačí se dívat na vstup a výstup.</p>`,
+    task:`Funkce <code>zlevni</code> přepisuje původní seznam cen. Přepiš ji na čistou: vrátí <b>nový</b> seznam, kde je každá cena o 10 nižší, a původní nechá být. Výstup pro <code>50 80</code>:<pre>Sleva: [40, 70]
+Původní: [50, 80]</pre>`,
+    starter:`def zlevni(ceny):\n    for i in range(len(ceny)):\n        ceny[i] -= 10\n    return ceny\n\nceny = [int(x) for x in input().split()]\nprint("Sleva:", zlevni(ceny))\nprint("Původní:", ceny)\n`,
+    stdin:'50 80',
+    solution:`def zlevni(ceny):\n    nove = []\n    for cena in ceny:\n        nove.append(cena - 10)\n    return nove\n\nceny = [int(x) for x in input().split()]\nprint("Sleva:", zlevni(ceny))\nprint("Původní:", ceny)\n`,
+    tests:[{in:'50 80',out:'Sleva: [40, 70]\nPůvodní: [50, 80]'},{in:'10',out:'Sleva: [0]\nPůvodní: [10]'}],
+    must:['def zlevni\\('],
+    hint:'Založ nove = [], do něj přidávej cena - 10 a nakonec return nove. Stačí i list comprehension.'},
+  { id:'py12l2', title:'Funkce jako hodnota',
+    theory:`<p>Funkci můžeš uložit do proměnné, do slovníku nebo ji poslat jiné funkci. Stačí napsat její jméno <b>bez závorek</b>:</p>
+<pre>def zakric(text):
+    return text.upper() + "!"
+
+def pouzij(funkce, text):
+    return funkce(text)
+
+pouzij(zakric, "ahoj")     # AHOJ!</pre>
+<p><code>zakric</code> je funkce sama, <code>zakric("ahoj")</code> je její zavolání.</p>
+<p>Slovník funkcí hezky nahradí dlouhý řetěz <code>if/elif</code>.</p>`,
+    task:`Napiš tři funkce: <code>zakric</code> (velká písmena a vykřičník), <code>zaseptej</code> (malá písmena a tři tečky) a <code>otoc</code> (text pozpátku). Dej je do slovníku <code>styly</code> pod klíče <code>krik</code>, <code>sepot</code>, <code>zrcadlo</code>. Načti styl a text a vypiš výsledek. Pro neznámý styl vypiš <b>Neznám styl</b>.`,
+    starter:`def zakric(text):\n    return text.upper() + "!"\n\nstyly = {"krik": zakric}\n\nstyl = input()\ntext = input()\n`,
+    stdin:'krik\nAhoj Tome',
+    solution:`def zakric(text):\n    return text.upper() + "!"\n\ndef zaseptej(text):\n    return text.lower() + "..."\n\ndef otoc(text):\n    return text[::-1]\n\nstyly = {"krik": zakric, "sepot": zaseptej, "zrcadlo": otoc}\n\nstyl = input()\ntext = input()\nif styl in styly:\n    print(styly[styl](text))\nelse:\n    print("Neznám styl")\n`,
+    tests:[{in:'krik\nAhoj Tome',out:'AHOJ TOME!'},{in:'sepot\nAhoj',out:'ahoj...'},{in:'zrcadlo\nabc',out:'cba'},{in:'zpev\nx',out:'Neznám styl'}],
+    must:['styly\\[|styly\\.get'],
+    hint:'Do slovníku patří jména funkcí bez závorek. Zavoláš ji přes styly[styl](text).'},
+  { id:'py12l3', title:'Funkce, která vyrobí funkci',
+    theory:`<p>Funkce může jinou funkci i <b>vrátit</b>. Ta vnitřní si pamatuje hodnoty z té vnější:</p>
+<pre>def nasobic(kolikrat):
+    def nasob(x):
+        return x * kolikrat
+    return nasob
+
+dvakrat = nasobic(2)
+trikrat = nasobic(3)
+dvakrat(10)    # 20
+trikrat(10)    # 30</pre>
+<p>Tomu zapamatování se říká <b>closure</b> (uzávěr). Je to jako stroj, který nastavíš jednou a pak ho jen používáš.</p>`,
+    task:`Napiš <code>prekladac(jazyk)</code>, která vrátí funkci <code>preloz(slovo)</code>. Slovník <code>slova</code> je připravený. Neznámé slovo přelož jako <b>?</b>. Načti jazyk (vždy existuje) a řádek slov, <b>jednou</b> vyrob překladač a vypiš překlady oddělené mezerou.`,
+    starter:`slova = {\n    "en": {"ahoj": "hello", "pes": "dog", "děkuji": "thanks"},\n    "it": {"ahoj": "ciao", "pes": "cane", "děkuji": "grazie"},\n}\n\ndef prekladac(jazyk):\n    def preloz(slovo):\n        return "?"\n    return preloz\n\njazyk = input()\nveta = input().split()\n`,
+    stdin:'it\nahoj pes slon',
+    solution:`slova = {\n    "en": {"ahoj": "hello", "pes": "dog", "děkuji": "thanks"},\n    "it": {"ahoj": "ciao", "pes": "cane", "děkuji": "grazie"},\n}\n\ndef prekladac(jazyk):\n    def preloz(slovo):\n        return slova[jazyk].get(slovo, "?")\n    return preloz\n\njazyk = input()\nveta = input().split()\npreloz = prekladac(jazyk)\nprint(*[preloz(s) for s in veta])\n`,
+    tests:[{in:'it\nahoj pes slon',out:'ciao cane ?'},{in:'en\nděkuji pes',out:'thanks dog'}],
+    must:['def prekladac\\(','return preloz\\s*$|return preloz\\s*\\n'],
+    hint:'Uvnitř preloz použij slova[jazyk].get(slovo, "?"). Pak preloz = prekladac(jazyk) a volej preloz(s).'},
+  { id:'py12l4', title:'map a filter',
+    theory:`<p>Dvě časté práce se seznamem mají vlastní funkce:</p>
+<pre>cisla = [1, 2, 3, 4]
+list(map(str, cisla))                      # ['1', '2', '3', '4']
+list(filter(lambda x: x &gt; 2, cisla))       # [3, 4]</pre>
+<ul><li><code>map(funkce, seznam)</code> použije funkci na <b>každý</b> prvek,</li>
+<li><code>filter(funkce, seznam)</code> nechá jen ty, pro které funkce vrátí <code>True</code>.</li></ul>
+<p>Obě vrací zvláštní objekt, proto kolem dáváš <code>list(...)</code>. Oblíbený zápis pro čísla ze vstupu je <code>list(map(int, input().split()))</code>.</p>`,
+    task:`Na vstupu jsou délky písniček v sekundách. Přes <code>filter</code> vyber ty delší než 180 a přes <code>map</code> je převeď na text <code>minuty:sekundy</code> (sekundy vždy na dvě číslice). Vypiš:<pre>Dlouhé: 2
+3:20 5:05</pre>Když žádná dlouhá není, druhý řádek je <b>-</b>.`,
+    starter:`delky = list(map(int, input().split()))\n\ndef na_text(s):\n    return f"{s // 60}:{s % 60:02d}"\n`,
+    stdin:'200 100 305',
+    solution:`delky = list(map(int, input().split()))\n\ndef na_text(s):\n    return f"{s // 60}:{s % 60:02d}"\n\ndlouhe = list(filter(lambda s: s > 180, delky))\ntexty = list(map(na_text, dlouhe))\nprint(f"Dlouhé: {len(dlouhe)}")\nprint(*texty if texty else "-")\n`,
+    tests:[{in:'200 100 305',out:'Dlouhé: 2\n3:20 5:05'},{in:'180 60',out:'Dlouhé: 0\n-'},{in:'181',out:'Dlouhé: 1\n3:01'}],
+    must:['filter\\(','map\\(\\s*(na_text|lambda)'],
+    hint:'dlouhe = list(filter(lambda s: s > 180, delky)) a texty = list(map(na_text, dlouhe)).'},
+  { id:'py12l5', title:'reduce: z mnoha jedno',
+    theory:`<p><code>reduce</code> projde seznam a postupně z něj udělá <b>jednu</b> hodnotu. Musíš ho naimportovat:</p>
+<pre>from functools import reduce
+
+reduce(lambda a, x: a + x, [1, 2, 3], 0)</pre>
+<p>Krok po kroku:</p>
+<pre>a = 0            # začátek (třetí parametr)
+a = 0 + 1 = 1
+a = 1 + 2 = 3
+a = 3 + 3 = 6    # výsledek</pre>
+<p>Na součet máš <code>sum</code> a na maximum <code>max</code>. <code>reduce</code> se hodí, když hotová funkce není, třeba na součin.</p>`,
+    task:`Načti řádek čísel. Přes <code>reduce</code> spočítej jejich <b>součin</b>. Druhým <code>reduce</code> z nich slož text spojený šipkou. Pro <code>2 3 4</code>:<pre>Součin: 24
+Cesta: 2 > 3 > 4</pre>`,
+    starter:`from functools import reduce\n\ncisla = list(map(int, input().split()))\n`,
+    stdin:'2 3 4',
+    solution:`from functools import reduce\n\ncisla = list(map(int, input().split()))\nsoucin = reduce(lambda a, x: a * x, cisla, 1)\ncesta = reduce(lambda a, x: f"{a} > {x}", cisla)\nprint(f"Součin: {soucin}")\nprint(f"Cesta: {cesta}")\n`,
+    tests:[{in:'2 3 4',out:'Součin: 24\nCesta: 2 > 3 > 4'},{in:'7',out:'Součin: 7\nCesta: 7'},{in:'5 0 9',out:'Součin: 0\nCesta: 5 > 0 > 9'}],
+    must:['reduce\\([\\s\\S]*reduce\\('],
+    hint:'Součin začíná jedničkou: reduce(lambda a, x: a * x, cisla, 1). U textu třetí parametr vynech, začne se prvním číslem.'},
+  { id:'py12p1', title:'Projekt: Generátor přezdívek', project:true,
+    theory:`<p>🏁 <b>Projekt.</b> Generátor herních přezdívek. Použiješ skládání seznamů, <code>filter</code> i <code>reduce</code>.</p>
+<p>Všechny kombinace dvou seznamů uděláš jedním zápisem se dvěma <code>for</code>:</p>
+<pre>[a + b for a in ["X", "Y"] for b in ["1", "2"]]
+# ['X1', 'X2', 'Y1', 'Y2']</pre>
+<p>Náhodný výběr děláš až nakonec, a tak zbytek programu zůstane čistý a dá se ověřit.</p>`,
+    task:`Na prvním řádku jsou začátky, na druhém konce, na třetím hledané slovo. Každý konec napiš s velkým písmenem (<code>capitalize</code>) a slož všechny přezdívky <code>Začátek Konec</code>. Vypiš:<pre>Celkem: 4
+S Oheň: Temný Oheň, Zlatý Oheň
+Náhodná je v seznamu: True</pre>Druhý řádek jsou ty, které obsahují hledané slovo, spojené čárkou přes <code>reduce</code>, nebo <b>nic</b>. Na třetí řádek vyber přezdívku přes <code>random.choice</code> a ověř, že je v seznamu.`,
+    starter:`import random\nfrom functools import reduce\n\nzacatky = input().split()\nkonce = input().split()\nhledam = input()\n`,
+    stdin:'Temný Zlatý\noheň vítr\nOheň',
+    solution:`import random\nfrom functools import reduce\n\nzacatky = input().split()\nkonce = input().split()\nhledam = input()\n\nkonce = list(map(lambda k: k.capitalize(), konce))\nprezdivky = [f"{z} {k}" for z in zacatky for k in konce]\nvybrane = list(filter(lambda p: hledam in p, prezdivky))\nif vybrane:\n    text = reduce(lambda a, p: f"{a}, {p}", vybrane)\nelse:\n    text = "nic"\n\nprint(f"Celkem: {len(prezdivky)}")\nprint(f"S {hledam}: {text}")\nnahodna = random.choice(prezdivky)\nprint(f"Náhodná je v seznamu: {nahodna in prezdivky}")\n`,
+    tests:[{in:'Temný Zlatý\noheň vítr\nOheň',out:'Celkem: 4\nS Oheň: Temný Oheň, Zlatý Oheň\nNáhodná je v seznamu: True'},{in:'A\nb c d\nX',out:'Celkem: 3\nS X: nic\nNáhodná je v seznamu: True'}],
+    must:['filter\\(| if ','reduce\\(','choice\\('],
+    hint:'Prázdný seznam reduce bez třetího parametru shodí, proto nejdřív if vybrane.'},
+  ]
+},
+{
+  id:'py13', title:'Moduly a testování', icon:'🧪', color:'#8ce99a',
+  desc:'Vlastní modul, pip, assert a automatické testy s unittest.',
+  lessons:[
+  { id:'py13l1', title:'Vlastní modul a pip', type:'quiz',
+    theory:`<p>Modul je obyčejný soubor s příponou <code>.py</code>. Když vedle sebe leží dva soubory, jeden může použít druhý:</p>
+<pre># pozdravy.py
+def ahoj(jmeno):
+    return f"Ahoj, {jmeno}!"
+
+# main.py
+import pozdravy
+print(pozdravy.ahoj("Tom"))</pre>
+<p>Při importu se soubor celý spustí. Kód, který má běžet jen při přímém spuštění, dej pod tuhle podmínku:</p>
+<pre>if __name__ == "__main__":
+    print(ahoj("zkouška"))</pre>
+<p>Moduly od jiných lidí stáhneš na svém počítači v terminálu příkazem <code>pip install jmeno</code>. Tahle aplikace pracuje jen s jedním souborem, proto je tu místo úkolu kvíz.</p>`,
+    questions:[
+      {q:`V souboru <code>vypocty.py</code> je funkce <code>secti</code>. Jak ji použiješ v <code>main.py</code>?`, o:[`import vypocty a pak vypocty.secti(1, 2)`,`import vypocty.py a pak secti(1, 2)`,`open("vypocty.py") a pak secti(1, 2)`], a:0, e:`V importu se přípona <code>.py</code> nepíše a funkci voláš přes jméno modulu.`},
+      {q:`Jak vezmeš z modulu <code>vypocty</code> jen funkci <code>secti</code>?`, o:[`import secti from vypocty`,`from vypocty import secti`,`vypocty import secti`], a:1, e:`Pak ji voláš rovnou jako <code>secti(1, 2)</code>.`},
+      {q:`Kdy se spustí kód pod <code>if __name__ == "__main__":</code>?`, o:[`Vždycky`,`Jen při importu`,`Jen když soubor spustíš přímo`], a:2, e:`Při importu má <code>__name__</code> hodnotu jména modulu, takže se blok přeskočí.`},
+      {q:`Co udělá <code>pip install requests</code>?`, o:[`Stáhne a nainstaluje cizí modul requests`,`Vytvoří nový soubor requests.py`,`Aktualizuje Python`], a:0, e:`Příkaz píšeš do terminálu, ne do programu. Instaluj jen moduly, kterým věříš.`},
+      {q:`V Pythonu je jeden vtip: <code>import this</code>. Co vypíše?`, o:[`Chybu`,`Seznam všech modulů`,`Zen of Python, zásady hezkého kódu`], a:2, e:`Zkus si ho spustit v Pískovišti.`},
+    ]},
+  { id:'py13l2', title:'assert: hlídač pravdy',
+    theory:`<p><code>assert</code> znamená „tohle musí platit“. Když neplatí, program skončí chybou <code>AssertionError</code>:</p>
+<pre>def dvojnasobek(x):
+    return x * 2
+
+assert dvojnasobek(3) == 6         # v pořádku, nic se nestane
+assert dvojnasobek(0) == 1, "nula" # AssertionError: nula</pre>
+<p>Text za čárkou je zpráva, která ti pomůže najít problém.</p>
+<p>Takhle malé kontrole se říká <b>test</b>. Napíšeš ho jednou a pokaždé ti řekne, jestli funkce pořád funguje.</p>`,
+    task:`Funkce <code>je_sude</code> má chybu. Pod ní jsou tři testy. Oprav funkci, aby všechny prošly, a přidej <b>čtvrtý</b> <code>assert</code> pro číslo 7. Na konci se vypíše <b>Všechny testy prošly</b>. Testy, které tam už jsou, neměň.`,
+    starter:`def je_sude(n):\n    return n % 2 == 1\n\nassert je_sude(2) == True, "2 je sudé"\nassert je_sude(3) == False, "3 je liché"\nassert je_sude(0) == True, "0 je sudé"\n\nprint("Všechny testy prošly")\n`,
+    solution:`def je_sude(n):\n    return n % 2 == 0\n\nassert je_sude(2) == True, "2 je sudé"\nassert je_sude(3) == False, "3 je liché"\nassert je_sude(0) == True, "0 je sudé"\nassert je_sude(7) == False, "7 je liché"\n\nprint("Všechny testy prošly")\n`,
+    tests:[{in:'',out:'Všechny testy prošly'}],
+    must:['assert\\s+(not\\s+)?je_sude\\(7\\)','assert\\s+je_sude\\(2\\)','assert\\s+je_sude\\(0\\)'],
+    hint:'Sudé číslo má zbytek 0. Čtvrtý test: assert je_sude(7) == False, "7 je liché".'},
+  { id:'py13l3', title:'První unittest',
+    theory:`<p><code>assert</code> skončí u první chyby. Modul <code>unittest</code> spustí <b>všechny</b> testy a řekne ti, které neprošly.</p>
+<pre>import unittest
+
+class TestScitani(unittest.TestCase):
+    def test_kladna(self):
+        self.assertEqual(1 + 2, 3)
+
+unittest.main()</pre>
+<p>Tři věci na zapamatování:</p>
+<ul><li>třída dědí z <code>unittest.TestCase</code>,</li>
+<li>jméno každého testu začíná na <code>test_</code>, jinak se nespustí,</li>
+<li><code>assertEqual(co_vyšlo, co_mělo_vyjít)</code> porovná dvě hodnoty.</li></ul>
+<p>V lekcích na konci místo toho uvidíš dva řádky, které testy spustí a vypíšou počty. Ty neměň.</p>`,
+    task:`K funkci <code>obsah(a, b)</code> napiš <b>tři</b> testy: <code>test_obdelnik</code> (3 a 4 je 12), <code>test_ctverec</code> (5 a 5 je 25) a <code>test_nula</code> (0 a 9 je 0). Výstup:<pre>Testů: 3
+Neprošlo: 0</pre>`,
+    starter:`import unittest\n\ndef obsah(a, b):\n    return a * b\n\nclass TestObsah(unittest.TestCase):\n    def test_obdelnik(self):\n        self.assertEqual(obsah(3, 4), 12)\n\n# spuštění testů, neměň\nv = unittest.main(exit=False).result\nprint(f"Testů: {v.testsRun}\\nNeprošlo: {len(v.failures) + len(v.errors)}")\n`,
+    solution:`import unittest\n\ndef obsah(a, b):\n    return a * b\n\nclass TestObsah(unittest.TestCase):\n    def test_obdelnik(self):\n        self.assertEqual(obsah(3, 4), 12)\n\n    def test_ctverec(self):\n        self.assertEqual(obsah(5, 5), 25)\n\n    def test_nula(self):\n        self.assertEqual(obsah(0, 9), 0)\n\n# spuštění testů, neměň\nv = unittest.main(exit=False).result\nprint(f"Testů: {v.testsRun}\\nNeprošlo: {len(v.failures) + len(v.errors)}")\n`,
+    tests:[{in:'',out:'Testů: 3\nNeprošlo: 0'}],
+    must:['def test_ctverec\\(self\\)','def test_nula\\(self\\)','assertEqual\\('],
+    hint:'Zkopíruj test_obdelnik, změň jméno a čísla. Pozor na odsazení, testy patří dovnitř třídy.'},
+  { id:'py13l4', title:'Další kontroly',
+    theory:`<p>Kromě <code>assertEqual</code> máš i další kontroly. Líp říkají, co přesně čekáš:</p>
+<pre>self.assertTrue("a" in "auto")        # má být pravda
+self.assertFalse(5 &gt; 10)              # má být nepravda
+self.assertIsNone(slovnik.get("x"))   # má být None
+self.assertIn(3, [1, 2, 3])           # má být v seznamu</pre>
+<p>Dobré testy zkouší i <b>krajní případy</b>: prázdný text, nulu nebo jediný prvek. Tam se chyby schovávají nejčastěji.</p>`,
+    task:`Funkce <code>je_palindrom</code> porovnává text i s velkými písmeny, takže pro <b>Anna</b> vrací špatně <code>False</code>. Napiš testy <code>test_ano</code> (kajak, přes <code>assertTrue</code>), <code>test_ne</code> (pes, přes <code>assertFalse</code>) a <code>test_velka</code> (Anna). Spusť je, podívej se, jak jeden neprojde, a pak funkci oprav.`,
+    starter:`import unittest\n\ndef je_palindrom(text):\n    return text == text[::-1]\n\nclass TestPalindrom(unittest.TestCase):\n    def test_ano(self):\n        self.assertTrue(je_palindrom("kajak"))\n\n# spuštění testů, neměň\nv = unittest.main(exit=False).result\nprint(f"Testů: {v.testsRun}\\nNeprošlo: {len(v.failures) + len(v.errors)}")\n`,
+    solution:`import unittest\n\ndef je_palindrom(text):\n    text = text.lower()\n    return text == text[::-1]\n\nclass TestPalindrom(unittest.TestCase):\n    def test_ano(self):\n        self.assertTrue(je_palindrom("kajak"))\n\n    def test_ne(self):\n        self.assertFalse(je_palindrom("pes"))\n\n    def test_velka(self):\n        self.assertTrue(je_palindrom("Anna"))\n\n# spuštění testů, neměň\nv = unittest.main(exit=False).result\nprint(f"Testů: {v.testsRun}\\nNeprošlo: {len(v.failures) + len(v.errors)}")\n`,
+    tests:[{in:'',out:'Testů: 3\nNeprošlo: 0'}],
+    must:['assertFalse\\(','je_palindrom\\("Anna"\\)|je_palindrom\\(\'Anna\'\\)','lower\\(|upper\\(|casefold\\('],
+    hint:'Do funkce přidej text = text.lower() před porovnání.'},
+  { id:'py13l5', title:'Test, že nastane chyba',
+    theory:`<p>Někdy má funkce skončit chybou schválně. I to jde otestovat, slouží k tomu <code>assertRaises</code>:</p>
+<pre>def test_nula(self):
+    with self.assertRaises(ZeroDivisionError):
+        10 / 0</pre>
+<p>Test projde, když uvnitř bloku ta chyba <b>opravdu nastane</b>. Když nenastane, test neprojde.</p>`,
+    task:`Doplň <code>odmocnina(n)</code>: pro záporné číslo vyvolá <code>ValueError</code>, jinak vrátí <code>n ** 0.5</code>. Napiš testy <code>test_cislo</code> (144 je 12) a <code>test_zaporne</code> (−1 vyvolá <code>ValueError</code>).`,
+    starter:`import unittest\n\ndef odmocnina(n):\n    return n ** 0.5\n\nclass TestOdmocnina(unittest.TestCase):\n    def test_cislo(self):\n        self.assertEqual(odmocnina(144), 12)\n\n# spuštění testů, neměň\nv = unittest.main(exit=False).result\nprint(f"Testů: {v.testsRun}\\nNeprošlo: {len(v.failures) + len(v.errors)}")\n`,
+    solution:`import unittest\n\ndef odmocnina(n):\n    if n < 0:\n        raise ValueError("Číslo nesmí být záporné")\n    return n ** 0.5\n\nclass TestOdmocnina(unittest.TestCase):\n    def test_cislo(self):\n        self.assertEqual(odmocnina(144), 12)\n\n    def test_zaporne(self):\n        with self.assertRaises(ValueError):\n            odmocnina(-1)\n\n# spuštění testů, neměň\nv = unittest.main(exit=False).result\nprint(f"Testů: {v.testsRun}\\nNeprošlo: {len(v.failures) + len(v.errors)}")\n`,
+    tests:[{in:'',out:'Testů: 2\nNeprošlo: 0'}],
+    must:['assertRaises\\(\\s*ValueError','raise ValueError'],
+    hint:'with self.assertRaises(ValueError): a pod to odsazené odmocnina(-1).'},
+  { id:'py13l6', title:'setUp: příprava před testem',
+    theory:`<p>Když každý test potřebuje stejný objekt, nemusíš ho vyrábět pořád dokola. Metoda <code>setUp</code> se sama spustí <b>před každým</b> testem:</p>
+<pre>class TestKosik(unittest.TestCase):
+    def setUp(self):
+        self.kosik = ["chleba"]
+
+    def test_pridani(self):
+        self.kosik.append("mléko")
+        self.assertEqual(len(self.kosik), 2)
+
+    def test_zacatek(self):
+        self.assertEqual(len(self.kosik), 1)   # zase čerstvý</pre>
+<p>Každý test tak dostane nový objekt a navzájem se neovlivní.</p>`,
+    task:`Otestuj třídu <code>Ucet</code>. V <code>setUp</code> vytvoř <code>self.ucet = Ucet(100)</code>. Napiš testy <code>test_vklad</code> (po vkladu 50 je zůstatek 150), <code>test_vyber</code> (po výběru 30 je 70) a <code>test_malo_penez</code> (výběr 500 vyvolá <code>ValueError</code>).`,
+    starter:`import unittest\n\nclass Ucet:\n    def __init__(self, zustatek):\n        self.zustatek = zustatek\n\n    def vloz(self, castka):\n        self.zustatek += castka\n\n    def vyber(self, castka):\n        if castka > self.zustatek:\n            raise ValueError("Málo peněz")\n        self.zustatek -= castka\n\nclass TestUcet(unittest.TestCase):\n    def setUp(self):\n        pass\n\n# spuštění testů, neměň\nv = unittest.main(exit=False).result\nprint(f"Testů: {v.testsRun}\\nNeprošlo: {len(v.failures) + len(v.errors)}")\n`,
+    solution:`import unittest\n\nclass Ucet:\n    def __init__(self, zustatek):\n        self.zustatek = zustatek\n\n    def vloz(self, castka):\n        self.zustatek += castka\n\n    def vyber(self, castka):\n        if castka > self.zustatek:\n            raise ValueError("Málo peněz")\n        self.zustatek -= castka\n\nclass TestUcet(unittest.TestCase):\n    def setUp(self):\n        self.ucet = Ucet(100)\n\n    def test_vklad(self):\n        self.ucet.vloz(50)\n        self.assertEqual(self.ucet.zustatek, 150)\n\n    def test_vyber(self):\n        self.ucet.vyber(30)\n        self.assertEqual(self.ucet.zustatek, 70)\n\n    def test_malo_penez(self):\n        with self.assertRaises(ValueError):\n            self.ucet.vyber(500)\n\n# spuštění testů, neměň\nv = unittest.main(exit=False).result\nprint(f"Testů: {v.testsRun}\\nNeprošlo: {len(v.failures) + len(v.errors)}")\n`,
+    tests:[{in:'',out:'Testů: 3\nNeprošlo: 0'}],
+    must:['self\\.ucet\\s*=\\s*Ucet\\(','assertEqual\\(','assertRaises\\('],
+    hint:'V setUp nahraď pass řádkem self.ucet = Ucet(100). V testech pak pracuj se self.ucet.'},
+  { id:'py13p1', title:'Projekt: Kavárna pod testy', project:true,
+    theory:`<p>🏁 <b>Projekt.</b> Dostaneš třídu od kolegy. Jsou v ní <b>dvě chyby</b>. Nehledej je očima, ale testy.</p>
+<p>Postup, kterému se říká <b>TDD</b>:</p>
+<ol><li>napiš test podle zadání,</li>
+<li>spusť ho a podívej se, jak neprojde,</li>
+<li>oprav kód a spusť znovu.</li></ol>`,
+    task:`Jak se má <code>Kavarna</code> chovat:
+<ul><li><code>cena("Latte")</code> nerozlišuje velikost písmen a vrátí 75,</li>
+<li>pro neznámý nápoj vrátí <code>None</code>,</li>
+<li><code>pridej("Mocha", 85)</code> přidá nápoj, <code>cena("mocha")</code> pak vrátí 85,</li>
+<li><code>pridej</code> se zápornou cenou vyvolá <code>ValueError</code>.</li></ul>
+Na každý bod napiš jeden test (celkem <b>4</b>, použij <code>setUp</code>) a chyby oprav.`,
+    starter:`import unittest\n\nclass Kavarna:\n    def __init__(self):\n        self.menu = {"espresso": 55, "latte": 75}\n\n    def cena(self, napoj):\n        return self.menu.get(napoj.lower())\n\n    def pridej(self, napoj, cena):\n        self.menu[napoj] = cena\n\nclass TestKavarna(unittest.TestCase):\n    def setUp(self):\n        self.kavarna = Kavarna()\n\n    def test_cena(self):\n        self.assertEqual(self.kavarna.cena("Latte"), 75)\n\n# spuštění testů, neměň\nv = unittest.main(exit=False).result\nprint(f"Testů: {v.testsRun}\\nNeprošlo: {len(v.failures) + len(v.errors)}")\n`,
+    solution:`import unittest\n\nclass Kavarna:\n    def __init__(self):\n        self.menu = {"espresso": 55, "latte": 75}\n\n    def cena(self, napoj):\n        return self.menu.get(napoj.lower())\n\n    def pridej(self, napoj, cena):\n        if cena < 0:\n            raise ValueError("Cena nesmí být záporná")\n        self.menu[napoj.lower()] = cena\n\nclass TestKavarna(unittest.TestCase):\n    def setUp(self):\n        self.kavarna = Kavarna()\n\n    def test_cena(self):\n        self.assertEqual(self.kavarna.cena("Latte"), 75)\n\n    def test_neznamy(self):\n        self.assertIsNone(self.kavarna.cena("čaj"))\n\n    def test_pridani(self):\n        self.kavarna.pridej("Mocha", 85)\n        self.assertEqual(self.kavarna.cena("mocha"), 85)\n\n    def test_zaporna_cena(self):\n        with self.assertRaises(ValueError):\n            self.kavarna.pridej("Mocha", -5)\n\n# spuštění testů, neměň\nv = unittest.main(exit=False).result\nprint(f"Testů: {v.testsRun}\\nNeprošlo: {len(v.failures) + len(v.errors)}")\n`,
+    tests:[{in:'',out:'Testů: 4\nNeprošlo: 0'}],
+    must:['assertIsNone\\(|None','assertRaises\\(\\s*ValueError','raise ValueError','\\.pridej\\('],
+    hint:'Obě chyby jsou v pridej: chybí kontrola záporné ceny a jméno se neukládá malými písmeny.'},
+  ]
 }
 ];
 
 const REVIEW_PY = {
+py4b: [
+  {q:`Jaká čísla může vrátit <code>random.randint(1, 6)</code>?`, o:[`1 až 5`,`1 až 6`,`0 až 6`], a:1, e:`U <code>randint</code> se počítají oba konce. U <code>range</code> ne.`},
+  {q:`Jaký typ má <code>10 / 2</code>?`, o:[`int`,`float`,`str`], a:1, e:`Obyčejné dělení dává vždycky <code>float</code>, tady 5.0.`},
+  {q:`Co vypíše tenhle kód?<pre>for i in range(3, 0, -1):
+    print(i, end=" ")</pre>`, o:[`3 2 1`,`3 2 1 0`,`1 2 3`], a:0, e:`Krok -1 jde dolů a konec (0) se nepočítá.`},
+  {q:`Proč je ve FizzBuzz podmínka pro FizzBuzz první?`, o:[`Je nejkratší`,`Jinak by číslo 15 skončilo už u Fizz`,`Na pořadí nezáleží`], a:1, e:`Python vezme první větev, která platí, a ostatní přeskočí.`},
+],
+py7b: [
+  {q:`Jaký je rozdíl mezi <code>remove</code> a <code>pop</code>?`, o:[`remove maže podle hodnoty, pop podle indexu`,`remove maže podle indexu, pop podle hodnoty`,`Žádný`], a:0, e:`<code>pop</code> navíc smazanou věc vrátí.`},
+  {q:`Co bude v seznamu?<pre>a = [1, 2]
+a.insert(0, 9)</pre>`, o:[`[9, 1, 2]`,`[1, 2, 9]`,`[9, 2]`], a:0, e:`<code>insert</code> vloží na dané místo a ostatní posune.`},
+  {q:`Co vrátí <code>random.choices(["a", "b"], k=3)</code>?`, o:[`Jedno písmeno`,`Seznam tří písmen`,`Chybu, písmena jsou jen dvě`], a:1, e:`Prvky se můžou opakovat, takže tři ze dvou jde.`},
+  {q:`Kolik je <code>secti(1, nasob(2, 3))</code>?`, o:[`6`,`7`,`9`], a:1, e:`Nejdřív se spočítá vnitřní funkce: 2 × 3 = 6, pak 1 + 6.`},
+],
+py8b: [
+  {q:`Na co se ptá <code>"rok" in obraz</code>, když je <code>obraz</code> slovník?`, o:[`Na klíč`,`Na hodnotu`,`Na oboje`], a:0, e:`Na hodnoty se ptáš přes <code>obraz.values()</code>.`},
+  {q:`Co vrátí <code>d["a"]["b"][0]</code>?<pre>d = {"a": {"b": [5, 6]}}</pre>`, o:[`[5, 6]`,`5`,`Chybu`], a:1, e:`Čti zleva: slovník a, v něm seznam b a z něj první prvek.`},
+  {q:`Kolik je <code>{1, 2, 3} - {2, 5}</code>?`, o:[`{1, 3}`,`{1, 3, 5}`,`{5}`], a:0, e:`Rozdíl nechá jen to, co je v levé množině a v pravé není.`},
+  {q:`Jak je v Pythonu nejběžnější držet tabulku hráčů?`, o:[`Jeden dlouhý text`,`Seznam slovníků`,`Množina čísel`], a:1, e:`Každý řádek tabulky je slovník a sloupce jsou jeho klíče.`},
+],
+py9b: [
+  {q:`Co udělá <code>f.seek(0)</code>?`, o:[`Smaže soubor`,`Vrátí se na začátek souboru`,`Přečte první znak`], a:1, e:`Další čtení nebo zápis pak začne od začátku.`},
+  {q:`Jaký typ mají hodnoty z <code>csv.reader</code>?`, o:[`Vždycky text`,`Čísla jsou int`,`Podle hlavičky`], a:0, e:`Na počítání je převeď přes <code>int</code> nebo <code>float</code>.`},
+  {q:`Proč se volá <code>next(cteni)</code>?`, o:[`Přejde na další soubor`,`Přeskočí řádek, většinou hlavičku`,`Ukončí čtení`], a:1, e:`Hlavička obsahuje jména sloupců, ne data.`},
+  {q:`Jak do CSV zapíšeš víc řádků naráz?`, o:[`writerows(seznam)`,`writerow(seznam)`,`append(seznam)`], a:0, e:`<code>writerow</code> zapíše jeden řádek, <code>writerows</code> všechny.`},
+],
+py12: [
+  {q:`Která funkce je čistá?`, o:[`Ta, která přidá prvek do cizího seznamu`,`Ta, která jen vrátí výsledek ze vstupu`,`Ta, která vypíše text`], a:1, e:`Čistá funkce nic kolem sebe nemění a pro stejný vstup vrátí vždy totéž.`},
+  {q:`Co vrátí <code>list(filter(lambda x: x > 1, [1, 2, 3]))</code>?`, o:[`[2, 3]`,`[False, True, True]`,`[1]`], a:0, e:`<code>filter</code> nechá prvky, pro které je podmínka pravda.`},
+  {q:`Co vrátí <code>list(map(len, ["ab", "c"]))</code>?`, o:[`["ab", "c"]`,`[2, 1]`,`3`], a:1, e:`<code>map</code> použije funkci na každý prvek.`},
+  {q:`Jaký je rozdíl mezi <code>f</code> a <code>f()</code>?`, o:[`Žádný`,`f je funkce sama, f() ji zavolá`,`f() je funkce sama, f ji zavolá`], a:1, e:`Proto do <code>map</code> píšeš jméno funkce bez závorek.`},
+],
+py13: [
+  {q:`Co se stane, když <code>assert</code> neplatí?`, o:[`Nic`,`Program skončí chybou AssertionError`,`Vypíše se False`], a:1, e:`Text za čárkou se ukáže jako zpráva chyby.`},
+  {q:`Proč se tahle metoda jako test nespustí?<pre>class TestX(unittest.TestCase):
+    def soucet(self):
+        self.assertEqual(1 + 1, 2)</pre>`, o:[`Chybí v ní return`,`Jméno nezačíná na test_`,`Čísla jsou moc malá`], a:1, e:`<code>unittest</code> hledá jen metody, které začínají na <code>test</code>.`},
+  {q:`Kdy projde <code>with self.assertRaises(ValueError):</code>?`, o:[`Když uvnitř nastane ValueError`,`Když uvnitř žádná chyba nenastane`,`Vždycky`], a:0, e:`Test tu chybu čeká. Když nepřijde, neprojde.`},
+  {q:`Kdy se spustí <code>setUp</code>?`, o:[`Jednou na začátku`,`Před každým testem`,`Po každém testu`], a:1, e:`Každý test tak začíná s čerstvým objektem.`},
+],
 py1: [
   {q:`Co vypíše tenhle kód?<pre>print("A", "B", sep="-")</pre>`, o:[`A B`,`A-B`,`AB-`], a:1, e:`<code>sep</code> nahradí mezeru mezi hodnotami.`},
   {q:`Čím začíná komentář v Pythonu?`, o:[`//`,`--`,`#`], a:2, e:`Všechno za <code>#</code> do konce řádku se ignoruje.`},
