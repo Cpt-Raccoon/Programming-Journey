@@ -433,15 +433,102 @@ function runJscpp(code,input){
     worker.postMessage({id,code,input:input||''});
   });
 }
+// České vysvětlivky k nejčastějším chybám g++. Platí první pravidlo, které sedí; $1, $2 jsou části hlášky.
+const STD_LIB={cout:'iostream',cin:'iostream',endl:'iostream',cerr:'iostream',string:'string',getline:'string',stoi:'string',to_string:'string',vector:'vector',map:'map',set:'set',sort:'algorithm',reverse:'algorithm',max_element:'algorithm',min_element:'algorithm',sqrt:'cmath',pow:'cmath',ifstream:'fstream',ofstream:'fstream',fstream:'fstream',unique_ptr:'memory',make_unique:'memory',runtime_error:'stdexcept',invalid_argument:'stdexcept',out_of_range:'stdexcept'};
+const GXX_ERR=[
+  [/^expected ';' after (class|struct) definition/,'Za poslední složenou závorkou třídy nebo struktury chybí středník: };'],
+  [/^expected '\}' at end of input/,'Chybí uzavírací složená závorka }. Každá { musí mít svou }.'],
+  [/^expected '\('/,'Chybí kulatá závorka (. Podmínka u if, while a for se píše do závorek: if (a > 0).'],
+  [/^expected '\)'/,'Chybí uzavírací kulatá závorka ).'],
+  [/^expected '\]'/,'Chybí uzavírací hranatá závorka ].'],
+  [/^expected ';' before '\{'/,'Před { nejspíš chybí uzavírací závorka ), nebo středník na konci předchozího příkazu.'],
+  [/^expected ';' before '(?:<|>|<=|>=|\))'/,'Uvnitř for (…; …; …) se tři části oddělují středníkem, ne čárkou.'],
+  [/^expected (?:.* or )?';'/,'Nejspíš chybí středník ; na konci příkazu. Podívej se i na řádek nad tím.'],
+  [/^missing terminating "/,'Text nemá uzavírací uvozovku ".'],
+  [/^(?:missing terminating '|empty character constant)/,"Znak musí být mezi dvěma apostrofy, třeba 'a'. Text patří do uvozovek \"…\"."],
+  [/^(?:extended character|stray )/,'V kódu je znak, kterému C++ nerozumí. Často jsou to české uvozovky „“. Použij rovné ". Názvy piš bez háčků a čárek.'],
+  [/^'else' without a previous 'if'/,'else nemá svoje if. Není za if (…) středník navíc, nebo nechybí složené závorky { }?'],
+  [/^'include' does not name a type/,'Před include chybí mřížka: #include.'],
+  [/^(\S+): No such file or directory/,'Knihovna „$1“ neexistuje. Zkontroluj, jestli v #include není překlep.'],
+  [/^'([^']+)' was not declared in this scope; did you mean '([^']+)'/,(m)=>m[2].startsWith('std::')?`C++ nezná „${m[1]}“. Nahoře chybí using namespace std;`:`C++ nezná „${m[1]}“. Nemělo tam být „${m[2]}“?`],
+  [/^'([^']+)' (?:was not declared in this scope|does not name a type)/,(m)=>STD_LIB[m[1]]?`C++ nezná „${m[1]}“. Nahoře nejspíš chybí #include <${STD_LIB[m[1]]}> nebo using namespace std;`
+    :STD_LIB[m[1].toLowerCase()]?`C++ nezná „${m[1]}“. Záleží na velikosti písmen, piš ${m[1].toLowerCase()}.`
+    :`C++ nezná „${m[1]}“. Nepřeklepl ses? Proměnnou i funkci musíš vytvořit dřív, než ji použiješ.`],
+  [/^no match for 'operator>>' \(operand types are 'std::ostream'/,'U cout směřují šipky doleva: cout << …'],
+  [/^no match for 'operator<<' \(operand types are 'std::istream'/,'U cin směřují šipky doprava: cin >> …'],
+  [/^no match for 'operator<<' \(operand types are 'std::ostream'/,'Tenhle typ cout neumí vypsat najednou. Seznam vypiš cyklem po prvcích, u objektu vypiš jeho části.'],
+  [/^no match for 'operator>>' \(operand types are 'std::istream'/,'cin umí načítat jen do proměnné, třeba cin >> vek;'],
+  [/^no match for 'operator\+'.*string/,'Text a číslo nejdou sečíst. Číslo převeď na text: to_string(cislo).'],
+  [/^invalid operands of types 'const char.* to binary 'operator\+'/,'Dva texty v uvozovkách nejdou sečíst přímo. Jeden z nich ulož do proměnné string.'],
+  [/^invalid operands .* to binary 'operator%'/,'Zbytek po dělení % funguje jen s celými čísly (int).'],
+  [/^no match for 'operator(.+?)' \(/,'Operátor $1 nejde použít mezi těmihle dvěma typy. Zkontroluj, co je na obou stranách.'],
+  [/^invalid operands of types/,'Tahle operace nejde udělat s těmihle dvěma typy. Zkontroluj, co je na obou stranách.'],
+  [/^invalid conversion from 'const char\*' to '(?:int|char|double|bool)'/,'Do číselné nebo znakové proměnné dáváš text v uvozovkách. Číslo piš bez uvozovek, text ulož do string.'],
+  [/^invalid conversion from '([^'*]+)' to '\1\*'/,'Ukazatel potřebuje adresu. Napiš před proměnnou &, třeba int* p = &a;'],
+  [/^invalid conversion from '([^'*]+)\*' to '\1'/,'Ukazatel je jen adresa. Hodnotu z něj dostaneš hvězdičkou: *p.'],
+  [/^conversion from 'int' to non-scalar type 'std::string'/,'Do proměnné string dáváš číslo. Text patří do uvozovek "…", ne do apostrofů.'],
+  [/^(?:invalid conversion|cannot convert|conversion) from '([^']+)'.*? to (?:non-scalar type )?'([^']+)'/,'Nesedí typy: dáváš tam „$1“, ale má tam být „$2“.'],
+  [/^invalid type argument of unary '\*'/,'Hvězdička * jde použít jen na ukazatel. Tohle je obyčejná proměnná.'],
+  [/^request for member .* pointer type/,'Tohle je ukazatel. Místo tečky použij šipku: p->…'],
+  [/^(?:assignment of|increment of|decrement of|assignment of member .* in) read-only|^assignment of member .* in read-only/,'Měníš něco, co je const, a to se měnit nedá.'],
+  [/^(?:redeclaration|redefinition) of '([^']+)'|^conflicting declaration/,'Tohle jméno už jednou existuje. Podruhé ho piš bez typu, nebo zvol jiné jméno.'],
+  [/^too few arguments to function '([^']+)'/,'Funkci dáváš málo hodnot. Vypadá takhle: $1'],
+  [/^too many arguments to function '([^']+)'/,'Funkci dáváš moc hodnot. Vypadá takhle: $1'],
+  [/^'([^']+)' is (?:private|protected) within this context/,'„$1“ je soukromé (private nebo protected). Zvenku na to nedosáhneš. Použij metodu z části public:, nebo zkontroluj, jestli ve třídě public: nechybí.'],
+  [/has no member named '([^']+)'/,'„$1“ tenhle typ nemá. Nepřeklepl ses?'],
+  [/^no matching function for call to '([^']+)'/,'Funkce nebo konstruktor s takovými hodnotami neexistuje: $1. Zkontroluj počet a typy hodnot v závorkách.'],
+  [/^return-statement with a value, in function returning 'void'/,'Funkce void nic nevrací. Změň její typ (třeba na int), nebo za return nic nepiš.'],
+  [/^void value not ignored/,'Funkce void nic nevrací, takže její výsledek nejde uložit ani vypsat.'],
+  [/^(?:break|continue) statement not within/,'break a continue patří jen dovnitř cyklu (break i do switch).'],
+  [/abstract type '([^']+)'/,'„$1“ je abstraktní třída a nejde z ní vytvořit objekt. Vytvoř objekt potomka a doplň v něm všechny metody s = 0.'],
+  [/marked 'override', but does not override/,'V rodiči není virtual metoda se stejným názvem a parametry. Zkontroluj překlep i const.'],
+  [/^use of deleted function '.*unique_ptr/,'unique_ptr nejde kopírovat. Předej ho přes move(…).'],
+  [/^duplicate case value/,'Ve switch máš dvakrát stejný case.'],
+  [/^lvalue required as left operand/,'Vlevo od = musí být proměnná. Na porovnání použij ==.'],
+  [/^narrowing conversion/,'Číslo se do tohoto typu nevejde celé. Použij double, nebo jinou hodnotu.'],
+  [/^a function-definition is not allowed here/,'Funkci nejde psát dovnitř jiné funkce. Napiš ji nad main. Nechybí před ní }?'],
+  [/^expected unqualified-id before numeric constant/,'Název nesmí začínat číslem.'],
+  [/^expected initializer before/,'Název proměnné nesmí obsahovat mezeru. Nebo chybí středník na řádku nad tím.'],
+  [/^expected (?:unqualified-id|declaration) before/,'Tady příkaz být nemůže. Nejčastěji je o řádek výš závorka } navíc.'],
+  [/^expected primary-expression before '([^']+)'/,'Před „$1“ něco chybí nebo přebývá: hodnota, operátor nebo závorka.'],
+];
+function prettyGxx(raw){
+  const g=raw.trim(),all=g.split('\n'),E=/^main\.cpp:(\d+):(?:\d+:)? (?:fatal )?error: (.*)/;
+  const at=all.findIndex(l=>E.test(l));
+  if(at<0){
+    // Překlad prošel, ale chybí tělo funkce (hlásí linker).
+    const u=/undefined reference to [`'‘]([^'’]+)['’]/.exec(g);
+    if(u)return u[1]==='main'?'🧱 Program nemá funkci main.\n💡 Každý program začíná v int main(). Není v názvu překlep?'
+      :`🧱 Funkce ${u[1]} nemá tělo.\n💡 Je jen ohlášená. Napiš i její kód ve složených závorkách { }.`;
+    return '🧱 Chyba překladu:\n\n'+g;
+  }
+  const [,ln,msg]=E.exec(all[at]);
+  // g++ píše oblé uvozovky a dlouhé názvy typů, zjednodušíme je
+  const m0=msg.replace(/[‘’]/g,"'").replace(/ \{aka '[^']*'\}/g,'');
+  let cz='';
+  for(const [re,t] of GXX_ERR){const m=re.exec(m0);if(m){cz=typeof t==='function'?t(m):t.replace(/\$(\d)/g,(_,i)=>m[i]||'');break;}}
+  // z výpisu jen první chyba s ukázkou řádku, zbytek bývá její následek
+  const show=[m0];for(let i=at+1;i<all.length&&/^\s*\d*\s*\|/.test(all[i]);i++)show.push(all[i]);
+  const more=all.filter(l=>E.test(l)).length-1;
+  return `🧱 Chyba na řádku ${ln}`+(cz?`\n💡 ${cz}`:'')+`\n\n${show.join('\n')}`+(more>0?`\n\nPřekladač hlásí i další chyby (${more}). Oprav nejdřív tuhle, ostatní často zmizí samy.`:'');
+}
+// Pád hotového programu v C++
+function crashTip(e){
+  if(/out_of_range/.test(e))return 'Saháš na místo, které v textu nebo seznamu není. Indexy jdou od 0 do velikost-1.';
+  if(/invalid_argument.*|what\(\):\s+sto/.test(e)&&/sto[a-z]+/.test(e))return 'Text se nepodařilo převést na číslo.';
+  if(/terminate called/.test(e))return 'Program vyhodil výjimku a nikdo ji nechytil. Dej ten kód do try a přidej catch.';
+  if(/signál 11\b/.test(e))return 'Program sáhl do paměti, která mu nepatří. Zkontroluj indexy polí a ukazatele. Může to být i rekurze bez konce.';
+  if(/signál 8\b/.test(e))return 'Program dělil nulou.';
+  if(/signál 6\b/.test(e))return 'Program se sám zastavil kvůli chybě v paměti. Zkontroluj indexy a jestli nevoláš delete dvakrát.';
+  if(/^Program skončil s kódem/.test(e))return 'Na konci main má být return 0;';
+  return '';
+}
 function prettyErr(e){
   if(e==='TIMEOUT'||/time limit|timeout/i.test(e))return '⏱️ Program běžel moc dlouho (víc než 3 s). Nemáš nekonečný cyklus?';
   let m;
   if(e==='NOSERVER')return '🖥️ Python běží jen na serveru. Otevři Programming Journey na NASu.';
   if(e.startsWith('PY:'))return prettyPy(e.slice(3));
-  if(e.startsWith('GXX:')){
-    const g=e.slice(4),first=/main\.cpp:(\d+):(\d+): error: (.*)/.exec(g);
-    return (first?`🧱 Chyba překladu na řádku ${first[1]}, sloupec ${first[2]}: ${first[3]}\n\n`:'🧱 Chyba překladu:\n\n')+g.trim();
-  }
+  if(e.startsWith('GXX:'))return prettyGxx(e.slice(4));
   if((m=/Parsing Failure:\s*\n?line (\d+) \(column (\d+)\)/.exec(e))){
     const exp=/Expected (.*?) but/.exec(e);
     return `🧱 Syntaktická chyba na řádku ${m[1]}, sloupec ${m[2]}.\nZkontroluj středníky ; , závorky ( ) { } a uvozovky " ".`+(exp?'':'');
@@ -449,8 +536,12 @@ function prettyErr(e){
   if((m=/cannot find library: (\w+)/.exec(e)))return `📚 Knihovnu <${m[1]}> tenhle prohlížečový interpret nepodporuje (umí iostream, cmath, cstring, cstdio…). Tohle si spusť v g++ na PC.`;
   if((m=/^(\d+):(\d+) variable (\w+) does not exist/.exec(e)))return `❓ Řádek ${m[1]}: proměnná „${m[3]}“ neexistuje. Deklaroval jsi ji (např. int ${m[3]};)? Nepřeklepl ses?`;
   if((m=/^(\d+):(\d+) (.*)/.exec(e)))return `⚠️ Řádek ${m[1]}: ${m[3]}`;
-  return '⚠️ '+e;
+  const tip=crashTip(e);
+  return '⚠️ '+e+(tip?`\n💡 ${tip}`:'');
 }
+// Povinný prvek lekce (regulární výraz) v čitelné podobě, třeba "cara\s*\(" -> "cara("
+const mustText=m=>m.replace(/\\b/g,'').replace(/\[\\s\\S\]\*|\[\^[^\]]*\]\*|\.\*/g,' … ').replace(/\\s\*/g,'').replace(/\\s\+/g,' ').replace(/\\w\+/g,'…')
+  .replace(/\\?\|\\?\|/g,x=>x==='\\|\\|'?'\u0001':x).replace(/\|/g,' nebo ').replace(/\u0001/g,'||').replace(/\\(.)/g,'$1').replace(/\s+/g,' ').trim();
 const norm=s=>String(s).replace(/\r/g,'').split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n+$/,'');
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 
@@ -631,8 +722,13 @@ function viewLesson(id){
       html+=`<div class="t ${pass?'p':'f'}">${pass?'✅':'❌'} Test ${i+1}${t.in?` – vstup: <code>${esc(t.in.replace(/\n/g,' ⏎ '))}</code>`:''}${pass?'':`<pre>Očekáváno:\n${esc(t.out)}\n\nTvůj výstup:\n${r.ok?esc(r.out||'(nic)'):esc(prettyErr(r.err))}</pre>`}</div>`;
       if(!pass&&!r.ok)break;
     }
-    if(missing.length){all=false;html+=`<div class="t f">❌ Výstup sedí, ale řešení nepoužívá to, co lekce procvičuje (${esc(missing.join(', '))}). Drž se zadání úkolu.</div>`;}
-    out.innerHTML=first+`<div class="verdict ${all?'good':'bad'}">${all?'✅ Všechny testy prošly. Skvělá práce!':'Ještě to není ono. Podívej se, který test neprošel, a zkus to upravit.'}</div><div class="tests">${html}</div>`;
+    if(missing.length){
+      const what=missing.map(m=>`<code>${esc(mustText(m))}</code>`).join(', ');
+      html+=all?`<div class="t f">❌ Výstup sedí, ale v kódu chybí to, co lekce procvičuje: ${what}</div>`
+        :`<div class="t">💡 V kódu ještě chybí to, co lekce procvičuje: ${what}</div>`;
+      all=false;
+    }
+    out.innerHTML=first+`<div class="verdict ${all?'good':'bad'}">${all?'✅ Všechny testy prošly. Skvělá práce!':'Ještě to není ono. Podívej se níž, co ještě nesedí.'}</div><div class="tests">${html}</div>`;
     busy(false);
     if(all){setStep(4);complete(id);wireNext();}
     else{fails++;if(fails>=2)unlockSol();}
