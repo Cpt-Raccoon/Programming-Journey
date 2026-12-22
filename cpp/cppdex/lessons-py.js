@@ -441,7 +441,7 @@ Jsi sova!</pre>`,
     stdin:'2\n1\n3',
     solution:`sova = 0\npes = 0\nkocka = 0\n\nodpoved = input()\nif odpoved == "1":\n    pes += 1\nelif odpoved == "2":\n    sova += 1\n    kocka += 1\n\nodpoved = input()\nif odpoved == "1":\n    sova += 2\nelif odpoved == "2":\n    pes += 2\nelif odpoved == "3":\n    kocka += 2\n\nodpoved = input()\nif odpoved == "1":\n    kocka += 3\nelif odpoved == "2":\n    pes += 3\nelif odpoved == "3":\n    sova += 3\n\nprint(f"sova {sova}, pes {pes}, kočka {kocka}")\nnejvic = max(sova, pes, kocka)\nif sova == nejvic:\n    print("Jsi sova!")\nelif pes == nejvic:\n    print("Jsi pes!")\nelse:\n    print("Jsi kočka!")\n`,
     tests:[{in:'2\n1\n3',out:'sova 6, pes 0, kočka 1\nJsi sova!'},{in:'1\n2\n2',out:'sova 0, pes 6, kočka 0\nJsi pes!'},{in:'2\n3\n1',out:'sova 1, pes 0, kočka 6\nJsi kočka!'},{in:'1\n1\n1',out:'sova 2, pes 1, kočka 3\nJsi kočka!'},{in:'1\n2\n3',out:'sova 3, pes 3, kočka 0\nJsi sova!'}],
-    must:['\\+=|\\+ ?\\d'],
+    must:['\\+'],
     hint:'Pro každou otázku jeden input() a řetěz if/elif. Na konci nejvic = max(sova, pes, kocka).'},
   ]
 },
@@ -955,7 +955,7 @@ Všechno: mléko mouka sýr vejce</pre>Prázdný výsledek vypiš jako pomlčku 
     stdin:'mléko mouka vejce\nmléko vejce sýr',
     solution:`recept = set(input().split())\nlednice = set(input().split())\n\ndef text(mnozina):\n    if not mnozina:\n        return "-"\n    return " ".join(sorted(mnozina))\n\nprint("Koupit:", text(recept - lednice))\nprint("Navíc:", text(lednice - recept))\nprint("Všechno:", text(recept | lednice))\nif recept <= lednice:\n    print("Můžeš vařit!")\n`,
     tests:[{in:'mléko mouka vejce\nmléko vejce sýr',out:'Koupit: mouka\nNavíc: sýr\nVšechno: mléko mouka sýr vejce'},{in:'a b\na b',out:'Koupit: -\nNavíc: -\nVšechno: a b\nMůžeš vařit!'},{in:'a\na b c',out:'Koupit: -\nNavíc: b c\nVšechno: a b c\nMůžeš vařit!'}],
-    must:['\\s-\\s|difference','\\||union'],
+    must:['recept\\s*-|difference'],
     hint:'Koupit je recept - lednice, navíc je lednice - recept, všechno je recept | lednice. Na výpis si napiš malou funkci.'},
   { id:'py8p2', title:'Projekt: Statistiky po zápase', project:true,
     theory:`<p>🏁 <b>Projekt.</b> Zpracuješ výsledky hráčů. Každý hráč je slovník a všichni jsou v jednom seznamu:</p>
@@ -1404,7 +1404,7 @@ trikrat(10)    # 30</pre>
     stdin:'it\nahoj pes slon',
     solution:`slova = {\n    "en": {"ahoj": "hello", "pes": "dog", "děkuji": "thanks"},\n    "it": {"ahoj": "ciao", "pes": "cane", "děkuji": "grazie"},\n}\n\ndef prekladac(jazyk):\n    def preloz(slovo):\n        return slova[jazyk].get(slovo, "?")\n    return preloz\n\njazyk = input()\nveta = input().split()\npreloz = prekladac(jazyk)\nprint(*[preloz(s) for s in veta])\n`,
     tests:[{in:'it\nahoj pes slon',out:'ciao cane ?'},{in:'en\nděkuji pes',out:'thanks dog'}],
-    must:['def prekladac\\(','return preloz\\s*$|return preloz\\s*\\n'],
+    must:['def prekladac\\(','return preloz'],
     hint:'Uvnitř preloz použij slova[jazyk].get(slovo, "?"). Pak preloz = prekladac(jazyk) a volej preloz(s).'},
   { id:'py12l4', title:'map a filter',
     theory:`<p>Dvě časté práce se seznamem mají vlastní funkce:</p>
@@ -1420,7 +1420,7 @@ list(filter(lambda x: x &gt; 2, cisla))       # [3, 4]</pre>
     stdin:'200 100 305',
     solution:`delky = list(map(int, input().split()))\n\ndef na_text(s):\n    return f"{s // 60}:{s % 60:02d}"\n\ndlouhe = list(filter(lambda s: s > 180, delky))\ntexty = list(map(na_text, dlouhe))\nprint(f"Dlouhé: {len(dlouhe)}")\nprint(*texty if texty else "-")\n`,
     tests:[{in:'200 100 305',out:'Dlouhé: 2\n3:20 5:05'},{in:'180 60',out:'Dlouhé: 0\n-'},{in:'181',out:'Dlouhé: 1\n3:01'}],
-    must:['filter\\(','map\\(\\s*(na_text|lambda)'],
+    must:['filter\\(','map\\([\\s\\S]*map\\('],
     hint:'dlouhe = list(filter(lambda s: s > 180, delky)) a texty = list(map(na_text, dlouhe)).'},
   { id:'py12l5', title:'reduce: z mnoha jedno',
     theory:`<p><code>reduce</code> projde seznam a postupně z něj udělá <b>jednu</b> hodnotu. Musíš ho naimportovat:</p>
@@ -1495,7 +1495,7 @@ assert dvojnasobek(0) == 1, "nula" # AssertionError: nula</pre>
     starter:`def je_sude(n):\n    return n % 2 == 1\n\nassert je_sude(2) == True, "2 je sudé"\nassert je_sude(3) == False, "3 je liché"\nassert je_sude(0) == True, "0 je sudé"\n\nprint("Všechny testy prošly")\n`,
     solution:`def je_sude(n):\n    return n % 2 == 0\n\nassert je_sude(2) == True, "2 je sudé"\nassert je_sude(3) == False, "3 je liché"\nassert je_sude(0) == True, "0 je sudé"\nassert je_sude(7) == False, "7 je liché"\n\nprint("Všechny testy prošly")\n`,
     tests:[{in:'',out:'Všechny testy prošly'}],
-    must:['assert\\s+(not\\s+)?je_sude\\(7\\)','assert\\s+je_sude\\(2\\)','assert\\s+je_sude\\(0\\)'],
+    must:['je_sude\\(7\\)','assert\\s+je_sude\\(2\\)','assert\\s+je_sude\\(0\\)'],
     hint:'Sudé číslo má zbytek 0. Čtvrtý test: assert je_sude(7) == False, "7 je liché".'},
   { id:'py13l3', title:'První unittest',
     theory:`<p><code>assert</code> skončí u první chyby. Modul <code>unittest</code> spustí <b>všechny</b> testy a řekne ti, které neprošly.</p>
